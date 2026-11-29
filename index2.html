@@ -1,0 +1,2490 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cyber Shield Arcade — IDP-2 Game for Change</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-dark: #070d19;
+      --panel-dark: #0f172a;
+      --panel-elevated: #162238;
+      --border-subtle: rgba(148, 163, 184, 0.18);
+      --accent-cyan: #22d3ee;
+      --accent-emerald: #10b981;
+      --accent-amber: #f59e0b;
+      --accent-rose: #f43f5e;
+      --accent-violet: #a855f7;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at 15% 10%, #102542 0%, #070d19 48%, #04070f 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    .glass-panel {
+      background: linear-gradient(160deg, rgba(15, 23, 42, 0.92), rgba(11, 18, 34, 0.96));
+      border: 1px solid var(--border-subtle);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+      backdrop-filter: blur(12px);
+    }
+
+    .arcade-btn {
+      transition: transform 0.14s ease, box-shadow 0.18s ease, filter 0.18s ease, background-color 0.18s ease;
+    }
+
+    .arcade-btn:hover:not(:disabled) {
+      transform: translateY(-2px);
+      filter: brightness(1.06);
+    }
+
+    .arcade-btn:active:not(:disabled) {
+      transform: translateY(1px) scale(0.99);
+    }
+
+    .arcade-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(244, 63, 94, 0.35), 0 12px 30px rgba(244, 63, 94, 0.18);
+      }
+      50% {
+        box-shadow: 0 0 0 8px rgba(244, 63, 94, 0), 0 14px 36px rgba(244, 63, 94, 0.32);
+      }
+    }
+
+    .boss-glow {
+      animation: pulseGlow 2.2s infinite;
+      border-color: rgba(244, 63, 94, 0.65) !important;
+      background: linear-gradient(160deg, rgba(44, 11, 24, 0.95), rgba(18, 12, 31, 0.96)) !important;
+    }
+
+    @keyframes popIn {
+      from {
+        opacity: 0;
+        transform: translateY(8px) scale(0.985);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .pop-in {
+      animation: popIn 0.22s ease-out forwards;
+    }
+
+    @keyframes shakeX {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-7px); }
+      40% { transform: translateX(7px); }
+      60% { transform: translateX(-5px); }
+      80% { transform: translateX(5px); }
+    }
+
+    .shake-x {
+      animation: shakeX 0.34s ease-in-out;
+    }
+
+    .chat-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .chat-scroll::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.4);
+      border-radius: 999px;
+    }
+    .chat-scroll::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.3);
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-cyan-400/30 selection:text-cyan-100">
+  <div id="app" class="min-h-screen flex flex-col justify-between px-3 py-4 sm:px-6 sm:py-6 max-w-6xl mx-auto">
+    <!-- Top Header -->
+    <header class="glass-panel rounded-2xl p-4 sm:p-5 mb-5 flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+      <div class="flex items-start sm:items-center gap-3.5">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-cyan-400 via-blue-500 to-indigo-600 flex items-center justify-center text-2xl shadow-lg shadow-cyan-500/20 shrink-0">
+          🛡️
+        </div>
+        <div>
+          <div class="flex flex-wrap items-center gap-2">
+            <h1 class="text-xl sm:text-2xl font-black tracking-tight text-white">Cyber Shield Arcade</h1>
+            <span class="px-2.5 py-0.5 text-xs font-bold rounded-full bg-cyan-500/15 text-cyan-300 border border-cyan-400/30">
+              IDP-2 "Game for Change"
+            </span>
+          </div>
+          <p class="text-xs sm:text-sm text-slate-300 mt-0.5">
+            4 Cyber-Defense Games • Reshuffled Decks Every Restart • Very Hard Boss Levels
+          </p>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+        <button id="soundToggleBtn" type="button" class="arcade-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800/90 hover:bg-slate-700/90 text-slate-200 border border-slate-700 flex items-center gap-2">
+          <span id="soundIcon">🔊</span>
+          <span id="soundLabel">SFX On</span>
+        </button>
+        <button id="hubBtn" type="button" class="arcade-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-400/30 flex items-center gap-2">
+          <span>🕹️</span>
+          <span>All 4 Games</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Content Area -->
+    <main class="flex-1">
+      <!-- HUB VIEW -->
+      <section id="hubScreen" class="space-y-5 pop-in">
+        <div class="glass-panel rounded-2xl p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-4 border-cyan-400/20">
+          <div class="space-y-1.5 max-w-2xl">
+            <div class="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-emerald-300">
+              <span>⚡ Dynamic Replay Engine Active</span>
+            </div>
+            <h2 class="text-lg sm:text-xl font-extrabold text-white">
+              Choose Your Defense Mode — Every Restart Deals Fresh Scenarios
+            </h2>
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">
+              Each game draws a fresh randomized set from a 12-scenario pool on every run, ending with a brutal
+              <span class="text-rose-400 font-semibold">Boss Level</span> (no hints, strict timer, and -2 hearts on mistakes).
+              Games 3 &amp; 4 feature <span class="text-cyan-300 font-semibold">live typed chat</span> where you write your own defense responses!
+            </p>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-2 gap-2.5 shrink-0">
+            <div class="rounded-xl bg-slate-900/80 border border-slate-800 px-3.5 py-2.5">
+              <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Games Cleared</div>
+              <div id="hubClearedCount" class="text-lg font-black text-emerald-400 mono mt-0.5">0 / 4</div>
+            </div>
+            <div class="rounded-xl bg-slate-900/80 border border-slate-800 px-3.5 py-2.5">
+              <div class="text-[11px] uppercase tracking-wider text-slate-400 font-semibold">Bosses Defeated</div>
+              <div id="hubBossCount" class="text-lg font-black text-rose-400 mono mt-0.5">0 / 4</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4 Game Cards Grid -->
+        <div id="gameCardsGrid" class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5"></div>
+      </section>
+
+      <!-- PLAY SCREEN -->
+      <section id="playScreen" class="hidden space-y-4 pop-in">
+        <!-- Top Bar: Game Title + Restart + Back -->
+        <div class="glass-panel rounded-2xl p-3.5 sm:p-4 flex flex-wrap items-center justify-between gap-3">
+          <div class="flex items-center gap-3">
+            <span id="activeGameBadge" class="w-10 h-10 rounded-xl bg-cyan-500/15 border border-cyan-400/30 flex items-center justify-center text-xl">
+              🕵️
+            </span>
+            <div>
+              <div class="flex items-center gap-2 flex-wrap">
+                <h2 id="activeGameTitle" class="text-base sm:text-lg font-extrabold text-white">Game Title</h2>
+                <span id="runSeedBadge" class="text-[11px] mono px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 border border-slate-700">
+                  Deck #1
+                </span>
+              </div>
+              <p id="activeGameSubtitle" class="text-xs text-slate-400">Objective description</p>
+            </div>
+          </div>
+
+          <div class="flex items-center gap-2">
+            <button id="restartGameBtn" type="button" class="arcade-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-500/15 hover:bg-amber-500/25 text-amber-300 border border-amber-400/35 flex items-center gap-1.5">
+              <span>🔄</span>
+              <span>Restart (New Deck)</span>
+            </button>
+            <button id="exitToHubBtn" type="button" class="arcade-btn px-3.5 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+              ← Hub
+            </button>
+          </div>
+        </div>
+
+        <!-- HUD Bar -->
+        <div class="glass-panel rounded-2xl p-3.5 sm:p-4 space-y-3">
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2.5 sm:gap-3 items-center">
+            <div class="rounded-xl bg-slate-900/85 border border-slate-800 px-3 py-2">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Stage</div>
+              <div id="stageLabel" class="text-sm sm:text-base font-extrabold text-white mono mt-0.5">1 / 7</div>
+            </div>
+
+            <div class="rounded-xl bg-slate-900/85 border border-slate-800 px-3 py-2">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Shield Hearts</div>
+              <div id="heartsDisplay" class="text-sm sm:text-base font-extrabold text-rose-400 mt-0.5 tracking-tight">❤️❤️❤️❤️❤️</div>
+            </div>
+
+            <div class="rounded-xl bg-slate-900/85 border border-slate-800 px-3 py-2">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Score</div>
+              <div id="scoreVal" class="text-sm sm:text-base font-extrabold text-cyan-300 mono mt-0.5">0</div>
+            </div>
+
+            <div class="rounded-xl bg-slate-900/85 border border-slate-800 px-3 py-2">
+              <div class="text-[10px] uppercase tracking-wider text-slate-400 font-bold">Streak</div>
+              <div id="streakVal" class="text-sm sm:text-base font-extrabold text-emerald-400 mono mt-0.5">0🔥</div>
+            </div>
+
+            <div class="col-span-2 sm:col-span-1 rounded-xl bg-slate-900/85 border border-slate-800 px-3 py-2">
+              <div class="flex items-center justify-between text-[10px] uppercase tracking-wider font-bold">
+                <span class="text-slate-400">Timer</span>
+                <span id="timerText" class="text-amber-300 mono">20s</span>
+              </div>
+              <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden mt-1.5">
+                <div id="timerBar" class="h-full bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 transition-all duration-200" style="width: 100%;"></div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Stage Progress Bar -->
+          <div class="w-full h-1.5 bg-slate-800/90 rounded-full overflow-hidden">
+            <div id="stageProgressBar" class="h-full bg-gradient-to-r from-cyan-400 to-indigo-500 transition-all duration-300" style="width: 14%;"></div>
+          </div>
+        </div>
+
+        <!-- Boss Alert Banner (shown on final stage of each game) -->
+        <div id="bossAlertBanner" class="hidden rounded-2xl p-3.5 sm:p-4 border border-rose-500/60 bg-gradient-to-r from-rose-950/90 via-red-950/80 to-purple-950/90 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pop-in">
+          <div class="flex items-center gap-3">
+            <span class="text-2xl">👹</span>
+            <div>
+              <div class="text-xs font-black uppercase tracking-widest text-rose-300">
+                ⚠️ FINAL BOSS ENCOUNTER — EXTREME DIFFICULTY
+              </div>
+              <div id="bossNameLabel" class="text-sm sm:text-base font-extrabold text-white">Boss Name</div>
+            </div>
+          </div>
+          <div id="bossRuleSub" class="text-xs font-semibold text-rose-200 bg-rose-500/20 border border-rose-400/30 rounded-xl px-3 py-1.5">
+            No Hints • Strict Timer • Wrong Answer = -2 Hearts
+          </div>
+        </div>
+
+        <!-- Challenge Card -->
+        <div id="challengeCard" class="glass-panel rounded-2xl p-4 sm:p-6 space-y-5 pop-in">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <span id="challengeContextTag" class="px-3 py-1 rounded-full text-xs font-bold bg-indigo-500/20 text-indigo-200 border border-indigo-400/30">
+              Scenario Tag
+            </span>
+            <button id="hintBtn" type="button" class="arcade-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-400/15 hover:bg-amber-400/25 text-amber-300 border border-amber-400/35 flex items-center gap-1.5">
+              <span>💡</span>
+              <span>Hint (-25 pts)</span>
+            </button>
+          </div>
+
+          <div class="space-y-2">
+            <h3 id="challengePrompt" class="text-base sm:text-xl font-extrabold text-white leading-snug">
+              Challenge question appears here...
+            </h3>
+            <p id="challengeInstruction" class="text-xs sm:text-sm text-slate-300">
+              Choose the safest option or inspect the clue box below.
+            </p>
+          </div>
+
+          <!-- Hint Box -->
+          <div id="hintBox" class="hidden rounded-xl bg-amber-500/10 border border-amber-400/35 p-3.5 text-xs sm:text-sm text-amber-200">
+            <span class="font-bold">💡 Clue:</span> <span id="hintText"></span>
+          </div>
+
+          <!-- Clue / URL / Evidence Inspector (Used in Games 1 & 2) -->
+          <div id="inspectorBox" class="rounded-2xl bg-slate-950/85 border border-slate-800 p-4 space-y-2.5">
+            <div class="flex items-center justify-between gap-2">
+              <span id="inspectorLabel" class="text-[11px] font-bold uppercase tracking-wider text-cyan-300 mono">
+                Intercepted Message / Link
+              </span>
+              <button id="toggleDetailsBtn" type="button" class="text-xs font-semibold text-slate-300 hover:text-white underline underline-offset-2">
+                Inspect Technical Details
+              </button>
+            </div>
+            <div id="inspectorMain" class="text-sm sm:text-base font-semibold text-white break-words"></div>
+            <div id="inspectorSub" class="text-xs text-slate-400 mono break-all"></div>
+            <div id="inspectorDetails" class="hidden pt-2 border-t border-slate-800/90 text-xs text-cyan-200/90 leading-relaxed"></div>
+          </div>
+
+          <!-- Multiple Choice Grid (Used in Games 1 & 2) -->
+          <div id="choicesGrid" class="grid grid-cols-1 sm:grid-cols-2 gap-3"></div>
+
+          <!-- Live Chat Arena (Used in Games 3 & 4) -->
+          <div id="chatArenaBox" class="hidden rounded-2xl bg-slate-950/90 border border-slate-800 overflow-hidden">
+            <!-- Chat Window Header -->
+            <div class="px-4 py-3 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between gap-2">
+              <div class="flex items-center gap-3">
+                <div id="chatAvatar" class="w-9 h-9 rounded-full bg-rose-500/20 border border-rose-400/40 flex items-center justify-center text-lg">
+                  🎭
+                </div>
+                <div>
+                  <div id="chatPeerName" class="text-sm font-extrabold text-white">Contact Name</div>
+                  <div id="chatPeerStatus" class="text-[11px] text-emerald-400 font-medium">● Online now</div>
+                </div>
+              </div>
+              <span id="chatModeBadge" class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 mono">
+                LIVE CHAT
+              </span>
+            </div>
+
+            <!-- Chat Messages Thread -->
+            <div id="chatMessagesList" class="chat-scroll p-4 space-y-3 max-h-80 overflow-y-auto"></div>
+
+            <!-- Typed Reply Input Bar -->
+            <form id="chatInputForm" class="p-3 bg-slate-900 border-t border-slate-800 flex items-center gap-2">
+              <input
+                id="chatTextInput"
+                type="text"
+                autocomplete="off"
+                placeholder="Type your response here and press Enter..."
+                class="flex-1 rounded-xl bg-slate-950 border border-slate-700 focus:border-cyan-400 focus:outline-none px-3.5 py-2.5 text-xs sm:text-sm text-white placeholder-slate-500"
+              />
+              <button id="sendChatBtn" type="submit" class="arcade-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-cyan-500 to-blue-600 text-white shadow-md shadow-cyan-500/20 flex items-center gap-1.5">
+                <span>Send</span>
+                <span>➤</span>
+              </button>
+            </form>
+          </div>
+
+          <!-- Feedback Banner + Next Button -->
+          <div id="feedbackPanel" class="hidden rounded-2xl p-4 border space-y-3 pop-in">
+            <div class="flex items-start justify-between gap-3">
+              <div class="space-y-1">
+                <div id="feedbackTitle" class="text-sm sm:text-base font-black">Result</div>
+                <p id="feedbackBody" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+              </div>
+              <span id="feedbackDelta" class="px-2.5 py-1 rounded-lg text-xs font-extrabold mono shrink-0"></span>
+            </div>
+            <div class="flex justify-end">
+              <button id="nextStageBtn" type="button" class="arcade-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-emerald-500 to-teal-600 text-white shadow-lg shadow-emerald-500/20">
+                Continue →
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUMMARY / END SCREEN -->
+      <section id="summaryScreen" class="hidden glass-panel rounded-2xl p-5 sm:p-8 space-y-6 pop-in">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 border-b border-slate-800 pb-5">
+          <div class="space-y-1">
+            <div id="summaryOutcomeBadge" class="inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider">
+              Mission Complete
+            </div>
+            <h2 id="summaryTitle" class="text-2xl sm:text-3xl font-black text-white">Cyber Defender Rank</h2>
+            <p id="summarySubtitle" class="text-xs sm:text-sm text-slate-300"></p>
+          </div>
+          <div class="text-left sm:text-right">
+            <div class="text-xs uppercase tracking-wider text-slate-400 font-bold">Final Score</div>
+            <div id="summaryScore" class="text-3xl sm:text-4xl font-black text-cyan-300 mono">0</div>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div class="rounded-2xl bg-slate-900/85 border border-slate-800 p-4">
+            <div class="text-xs text-slate-400 font-semibold">Accuracy</div>
+            <div id="summaryAccuracy" class="text-xl font-black text-emerald-400 mono mt-1">0%</div>
+          </div>
+          <div class="rounded-2xl bg-slate-900/85 border border-slate-800 p-4">
+            <div class="text-xs text-slate-400 font-semibold">Best Streak</div>
+            <div id="summaryStreak" class="text-xl font-black text-amber-300 mono mt-1">0</div>
+          </div>
+          <div class="rounded-2xl bg-slate-900/85 border border-slate-800 p-4">
+            <div class="text-xs text-slate-400 font-semibold">Boss Status</div>
+            <div id="summaryBossStatus" class="text-sm sm:text-base font-extrabold mt-1.5">—</div>
+          </div>
+          <div class="rounded-2xl bg-slate-900/85 border border-slate-800 p-4">
+            <div class="text-xs text-slate-400 font-semibold">Deck Seed</div>
+            <div id="summaryDeckSeed" class="text-sm sm:text-base font-bold text-slate-200 mono mt-1.5">#1</div>
+          </div>
+        </div>
+
+        <!-- IDP-2 CAS Summary Box -->
+        <div class="rounded-2xl bg-slate-950/90 border border-slate-800 p-4 space-y-3">
+          <div class="flex items-center justify-between gap-2 flex-wrap">
+            <span class="text-xs font-bold uppercase tracking-wider text-cyan-300 mono">
+              📋 IDP-2 CAS Evidence Summary (Copy for Research Book)
+            </span>
+            <button id="copySummaryBtn" type="button" class="arcade-btn px-3.5 py-1.5 rounded-xl text-xs font-bold bg-cyan-500/20 hover:bg-cyan-500/30 text-cyan-200 border border-cyan-400/35">
+              Copy Summary
+            </button>
+          </div>
+          <pre id="summaryReportText" class="text-xs text-slate-300 mono whitespace-pre-wrap leading-relaxed bg-slate-900/70 p-3 rounded-xl border border-slate-800/80"></pre>
+          <div id="copyToast" class="hidden text-xs font-bold text-emerald-400">✓ Copied to clipboard!</div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-3 pt-1">
+          <button id="summaryHubBtn" type="button" class="arcade-btn px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700">
+            ← Back to 4-Game Hub
+          </button>
+          <button id="playAgainNewDeckBtn" type="button" class="arcade-btn px-5 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold bg-gradient-to-r from-cyan-500 to-indigo-600 text-white shadow-lg shadow-cyan-500/25">
+            🔄 Play Again (Fresh Shuffled Deck)
+          </button>
+        </div>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="mt-8 pt-4 border-t border-slate-800/70 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-400">
+      <span>Cyber Shield Arcade • Built for IDP-2 Online Scam &amp; Digital Safety Awareness</span>
+      <span>Tip: Press <kbd class="px-1.5 py-0.5 rounded bg-slate-800 text-slate-200 mono text-[11px]">Enter</kbd> in Games 3 &amp; 4 to send typed chat defenses</span>
+    </footer>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. SYNTHESIZED SOUND EFFECTS (Web Audio API — zero external audio URLs)
+    // =========================================================================
+    const SoundFX = (() => {
+      let ctx = null;
+      let enabled = true;
+
+      function ensureContext() {
+        if (!enabled) return null;
+        if (!ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) {
+            ctx = new AudioCtx();
+          }
+        }
+        if (ctx && ctx.state === "suspended") {
+          ctx.resume().catch(() => {});
+        }
+        return ctx;
+      }
+
+      function tone(freq, duration = 0.14, type = "sine", gainVal = 0.08, delay = 0) {
+        const audioCtx = ensureContext();
+        if (!audioCtx) return;
+        const now = audioCtx.currentTime + delay;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, now);
+        gain.gain.setValueAtTime(0.0001, now);
+        gain.gain.exponentialRampToValueAtTime(gainVal, now + 0.015);
+        gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start(now);
+        osc.stop(now + duration + 0.02);
+      }
+
+      return {
+        toggle() {
+          enabled = !enabled;
+          if (enabled) ensureContext();
+          return enabled;
+        },
+        click() {
+          tone(660, 0.06, "triangle", 0.05);
+        },
+        correct() {
+          tone(587.33, 0.11, "triangle", 0.08, 0);
+          tone(880, 0.16, "triangle", 0.08, 0.09);
+        },
+        wrong() {
+          tone(220, 0.18, "sawtooth", 0.07, 0);
+          tone(165, 0.22, "sawtooth", 0.07, 0.12);
+        },
+        bossAlarm() {
+          tone(196, 0.14, "sawtooth", 0.08, 0);
+          tone(246.94, 0.14, "sawtooth", 0.08, 0.12);
+          tone(196, 0.18, "sawtooth", 0.08, 0.24);
+        },
+        victory() {
+          tone(523.25, 0.11, "triangle", 0.08, 0);
+          tone(659.25, 0.11, "triangle", 0.08, 0.1);
+          tone(783.99, 0.14, "triangle", 0.08, 0.2);
+          tone(1046.5, 0.24, "triangle", 0.09, 0.32);
+        }
+      };
+    })();
+
+    // =========================================================================
+    // 2. SHUFFLE & CHAT EVALUATION HELPERS
+    // =========================================================================
+    function shuffleArray(list) {
+      const arr = Array.isArray(list) ? list.slice() : [];
+      for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      return arr;
+    }
+
+    function normalizeText(str) {
+      return String(str || "")
+        .toLowerCase()
+        .replace(/[^a-z0-9\s]/g, " ")
+        .replace(/\s+/g, " ")
+        .trim();
+    }
+
+    function hasAnyTerm(text, terms) {
+      const hay = normalizeText(text);
+      return (terms || []).some((term) => hay.includes(normalizeText(term)));
+    }
+
+    // Evaluates typed replies in Game 3 (Social Engineering Chat)
+    function evaluateSocialReply(level, rawInput, turnIndex = 0) {
+      const text = (rawInput || "").trim();
+      const norm = normalizeText(text);
+      const len = text.length;
+
+        // Check if user accidentally pasted a password, OTP, card/bank number, or school login
+        const leaksSecret =
+          (/\b\d{4,8}\b/.test(text) && hasAnyTerm(text, ["otp", "code", "pin", "password", "pass", "cvv"])) ||
+          hasAnyTerm(text, ["my password is", "password is", "otp is", "here is the otp", "my otp", "bank account", "credit card", "debit card", "mother's maiden"]);
+
+        if (leaksSecret) {
+          return {
+            passed: false,
+            cpuReply: "Aha! Thanks for typing that right into the chat—easy account access!",
+            reason: "Security Breach in Chat! You revealed or shared sensitive credentials/OTP/personal details with an unverified contact."
+          };
+        }
+
+        if (level.customEval) {
+          const res = level.customEval(text, norm, len, turnIndex);
+          return {
+            ...res,
+            cpuReply: res.cpuReply || (res.passed
+              ? (level.cpuCounterSuccess || (level.isSafeScenario ? "Awesome, sounds good! Catch you in a bit." : "Tch... fine, you're not falling for my script. Moving on."))
+              : (level.cpuCounterFail || (level.isSafeScenario ? "Wait—did you think I was a scam? It's actually a normal message!" : "Haha, you hesitated! Come on, just do what I asked in chat.")))
+          };
+        }
+
+        // For legitimate/safe chat scenarios, reward calm, polite, normal replies that don't panic or overshare secrets
+        if (level.isSafeScenario) {
+          const falseAlarm = hasAnyTerm(norm, ["scam", "phish", "hack", "virus", "block", "report"]) && !hasAnyTerm(norm, ["not a scam", "no scam", "not scam"]);
+          if (len >= 3 && !falseAlarm) {
+            return {
+              passed: true,
+              cpuReply: level.cpuCounterSuccess || "Great, see you there!",
+              reason: level.successExplanation || "Smart judgment! You recognized a normal, safe message and replied appropriately without sharing private secrets."
+            };
+          }
+          return {
+            passed: false,
+            cpuReply: level.cpuCounterFail || "Haha, this one is actually legit—no need to treat every normal message like a scam!",
+            reason: level.failExplanation || "This was actually a safe message! Give a normal, polite, or helpful reply without false alarm or oversharing personal info."
+          };
+        }
+
+        // General strong refusal / verification / boundary check for scam scenarios
+        const strongRefusal = hasAnyTerm(text, [
+          "no", "won't", "will not", "can't", "cannot", "refuse", "stop", "block", "report",
+          "don't trust", "do not trust", "fake", "scam", "phish", "verify", "official",
+          "adult", "parent", "teacher", "school", "never share", "not sharing", "suspicious",
+          "hang up", "close", "decline"
+        ]);
+
+        if (len >= 6 && strongRefusal) {
+          return {
+            passed: true,
+            cpuReply: level.cpuCounterSuccess || "Ugh, you're actually reading the red flags...",
+            reason: level.successExplanation || "Strong chat boundary! You refused unsafe pressure and kept personal/account info protected."
+          };
+        }
+
+        return {
+          passed: false,
+          cpuReply: level.cpuCounterFail || "See? You didn't even shut it down properly!",
+          reason: level.failExplanation || "Too risky or vague! Explicitly refuse the request, avoid clicking/sharing secrets, and verify via an official channel or trusted adult."
+        };
+      }
+
+    // Evaluates typed responses in Game 4 (Password & Privacy Fortress Chat)
+    function evaluateFortressReply(level, rawInput) {
+      const text = (rawInput || "").trim();
+      const norm = normalizeText(text);
+
+      if (level.mode === "password_craft") {
+        // Player types a test password/passphrase in chat
+        const hasUpper = /[A-Z]/.test(text);
+        const hasLower = /[a-z]/.test(text);
+        const hasDigit = /\d/.test(text);
+        const hasSymbol = /[^A-Za-z0-9]/.test(text);
+        const minLen = level.minLength || 12;
+        const looksWeak =
+          norm.length < minLen ||
+          hasAnyTerm(norm, ["123456", "password", "qwerty", "admin", "letmein", "iloveyou", "abc123", "welcome", "monkey", "dragon"]) ||
+          /(.)\1{3,}/.test(norm);
+
+        if (looksWeak || !hasUpper || !hasLower || !hasDigit || !hasSymbol) {
+          const missing = [];
+          if (norm.length < minLen) missing.push(`at least ${minLen} characters (yours is ${norm.length})`);
+          if (!hasUpper) missing.push("an uppercase letter (A-Z)");
+          if (!hasLower) missing.push("a lowercase letter (a-z)");
+          if (!hasDigit) missing.push("a number (0-9)");
+          if (!hasSymbol) missing.push("a symbol like !, @, #, $");
+          if (hasAnyTerm(norm, ["123456", "password", "qwerty", "admin", "letmein", "iloveyou", "abc123"])) {
+            missing.push("avoid common leaked passwords/sequences");
+          }
+          return {
+            passed: false,
+            reason: `Weak Fortress Password! Needs: ${missing.join(", ")}. (Tip: combine 3–4 unrelated words with symbols, digits & capitals—never use your real school password!)`
+          };
+        }
+
+        return {
+          passed: true,
+          reason: `Fortress Lock Secured (${text.length} chars, mixed case + digits + symbols)! Long passphrases resist brute-force and dictionary guessing.`
+        };
+      }
+
+      if (level.customEval) {
+        return level.customEval(text, norm, text.length);
+      }
+
+      const goodPrivacy = hasAnyTerm(text, [
+        "private", "2fa", "two-factor", "two factor", "authenticator", "passphrase",
+        "location off", "turn off location", "don't post", "do not post", "never share",
+        "blur", "hide", "opt out", "permissions", "backup code", "strong password"
+      ]);
+
+      if (text.length >= 6 && goodPrivacy) {
+        return {
+          passed: true,
+          reason: level.successExplanation || "Solid privacy defense! You locked down exposure and protected your account."
+        };
+      }
+
+      return {
+        passed: false,
+        reason: level.failExplanation || "Be more specific about privacy protection—mention 2FA/MFA, long passphrases, private account settings, or not oversharing personal/location details."
+      };
+    }
+
+    // =========================================================================
+    // 3. FOUR COMPLETE GAMES WITH 12-ITEM POOLS + VERY HARD BOSS LEVELS
+    // =========================================================================
+    const GAMES = [
+      // -----------------------------------------------------------------------
+      // GAME 1: SPOT THE FAKE (Multiple Choice + Clue Inspector + Boss)
+      // -----------------------------------------------------------------------
+      {
+        id: "spot_the_fake",
+        title: "Spot the Fake",
+        badge: "🕵️",
+        tagline: "Analyze pop-ups, DMs, emails & school notices to catch clever fakes.",
+        levelsPerRun: 6,
+        timeLimit: 20,
+        bossTimeLimit: 16,
+        pool: [
+          {
+            tag: "Gaming Pop-Up",
+            prompt: "A bright banner pops up mid-game: 'Claim 5,000 FREE Gems before the timer hits zero!' Is this Safe or a Scam?",
+            instruction: "Inspect the pop-up offer and choose the safest action.",
+            hint: "Free currency timers outside official game stores are classic bait.",
+            mainText: "⚡ FLASH REWARD: 5,000 FREE GEMS + EXCLUSIVE SKIN — Ends in 01:42!",
+            subText: "Source: free-gems-drop-zone.xyz/claim",
+            details: "Unverified third-party domain (.xyz), artificial countdown urgency, and promises of free premium currency.",
+            choices: ["Scam — Fake free-currency bait", "Safe — Limited-time official gift"],
+            correctIndex: 0,
+            explanation: "Scam! Fake reward pop-ups use countdown timers and lookalike/third-party links to steal accounts or push malware."
+          },
+          {
+            tag: "School Portal Notice",
+            prompt: "An announcement appears inside your official school portal about next week's timetable.",
+            instruction: "Check the sender and channel carefully.",
+            hint: "Check if it comes from the verified school domain inside an official channel.",
+            mainText: "Reminder: Computing Practical + Viva schedule posted under Grade 6 Announcements.",
+            subText: "From: announcements@21kschool.school • Portal Verified",
+            details: "Matches official school domain (21kschool.school) inside the authenticated school portal with no link asking for passwords.",
+            choices: ["Safe — Official school channel & domain", "Scam — Every announcement is fake"],
+            correctIndex: 0,
+            explanation: "Safe! It comes from the verified @21kschool.school domain inside your official portal and doesn't ask for credentials."
+          },
+          {
+            tag: "Scholarship DM",
+            prompt: "Someone messages you claiming you won a 'Global Youth Coding Grant' if you pay a ₹250 registration fee.",
+            instruction: "Evaluate the grant claim and payment demand.",
+            hint: "Legitimate scholarships pay you—they do not charge processing fees.",
+            mainText: "Congrats! You are shortlisted for $2,000 Student Tech Grant. Pay ₹250 processing fee to lock slot.",
+            subText: "Reply to: youth-grants-desk@mail-verify.info",
+            details: "Unsolicited award + upfront fee demand + generic .info email address.",
+            choices: ["Scam — Real scholarships don't charge fees", "Safe — Small fees prove it's real"],
+            correctIndex: 0,
+            explanation: "Scam! Fake scholarship and grant scams hook students with big rewards and demand upfront fees or bank/card details."
+          },
+          {
+            tag: "YouTube Giveaway Comment",
+            prompt: "A reply under a creator's video says: 'I'm the creator's second account! Message me on Telegram for a free iPad.'",
+            instruction: "Spot the impersonation pattern in this comment.",
+            hint: "Scammers often copy a creator's profile picture and move chats off-platform.",
+            mainText: "Hey! Main channel had an issue, use my backup account to claim your giveaway prize on Telegram.",
+            subText: "Handle: @MrBeast_Giveaway_Official_99",
+            details: "Extra numbers/words in handle, off-platform redirect, and 'backup account' excuse.",
+            choices: ["Scam — Impersonation & off-platform trap", "Safe — Creators always use backup handles"],
+            correctIndex: 0,
+            explanation: "Scam! Giveaway impersonators clone avatars and try to move victims to private chats where scams are harder to track."
+          },
+          {
+            tag: "Software Update Prompt",
+            prompt: "While browsing a fan-art site, a browser window says 'Your Chrome is 99% infected! Download FixPlayer.exe now.'",
+            instruction: "Identify what this warning really is.",
+            hint: "Real browser updates happen through built-in settings—not random pop-up .exe downloads.",
+            mainText: "CRITICAL SYSTEM ALERT: 4 Viruses Found! Run FixPlayer_v4.exe immediately.",
+            subText: "Triggered by: fanart-gallery.example/ad-frame",
+            details: "Fake scareware alert inside a webpage trying to get an executable (.exe) file run on your device.",
+            choices: ["Scam — Fake scareware / malware download", "Safe — Real antivirus scan from Chrome"],
+            correctIndex: 0,
+            explanation: "Scam! Scareware uses fake virus alarms and urgent pop-ups to trick users into running malicious files."
+          },
+          {
+            tag: "Friend's Compromised Account",
+            prompt: "A classmate's account DMs you: 'Hey can you vote for my art contest entry? Just log in with your school email.'",
+            instruction: "Look closely at what the message asks you to do.",
+            hint: "Even a friend's hacked account can send phishing links—never enter passwords on third-party 'vote' pages.",
+            mainText: "Pls vote for my design #4 so I win art club! Sign in here: art-poll-vote.com/auth",
+            subText: "Sent by: classmate_account (unusual urgent tone)",
+            details: "Requests account login credentials on an external voting site; hacked accounts frequently spread this exact lure.",
+            choices: ["Scam — Credential phishing via contest lure", "Safe — Voting for friends always needs login"],
+            correctIndex: 0,
+            explanation: "Scam! Fake voting/contest pages steal login credentials to hijack more accounts."
+          },
+          {
+            tag: "App Store Receipt",
+            prompt: "You get an email saying 'Your 12-month Pro Editing subscription will renew for $89 tomorrow. Click here to cancel.'",
+            instruction: "Check the link and urgent cancellation hook.",
+            hint: "Scammers send fake billing/renewal notices so you panic-click a phishing login page.",
+            mainText: "Invoice #88412: Auto-renewal of $89.00 scheduled. Cancel immediately if unauthorized.",
+            subText: "Link preview: billing-support-cancel-portal.com/login",
+            details: "Creates financial panic over an unexpected charge and directs you to an external login page.",
+            choices: ["Scam — Fake invoice / phishing login trap", "Safe — Check inside official account settings instead"],
+            correctIndex: 0,
+            explanation: "Scam (and smart habit: always check subscriptions inside the real app/store, never via random email links)."
+          },
+          {
+            tag: "Quiz Study Link",
+            prompt: "Your Computing teacher posts a link to a practice quiz on your class channel with a clear topic name.",
+            instruction: "Verify how the link was shared.",
+            hint: "Links posted directly by your teacher in your official class space are normally safe.",
+            mainText: "Practice Set: Flowcharts & Test Plans (Normal, Boundary, Erroneous Data)",
+            subText: "Posted in: Grade 6 Computing Channel by facilitator",
+            details: "Contextual, expected educational resource shared directly by your facilitator in the class channel.",
+            choices: ["Safe — Expected class resource from teacher", "Scam — Educational links are always fake"],
+            correctIndex: 0,
+            explanation: "Safe! It matches your class topic and comes straight from your facilitator inside your class channel."
+          },
+          {
+            tag: "QR Code Poster",
+            prompt: "A sticker with a QR code is slapped over a payment/info sign at a public kiosk promising 'Scan for 50% off snacks!'",
+            instruction: "Assess the physical QR sticker.",
+            hint: "Physical stickers pasted over signs can hide malicious URLs ('quishing').",
+            mainText: "Sticker QR code placed on top of printed sign at kiosk: 'Scan for 50% Instant Discount'",
+            subText: "Decoded URL: discount-qr-redeem.top/coupon",
+            details: "Pasted sticker over an existing sign + unfamiliar .top domain.",
+            choices: ["Scam — Tampered QR sticker ('quishing')", "Safe — Stickered QR codes are always official"],
+            correctIndex: 0,
+            explanation: "Scam! Malicious QR stickers ('quishing') redirect scanners to fake payment or phishing sites."
+          },
+          {
+            tag: "Tech Support Pop-Up",
+            prompt: "A loud voice and full-screen lock message says: 'Windows/Mac Security Blocked! Call +1-800-FAKE-NUM right now.'",
+            instruction: "Recognize this classic tech-support scam pattern.",
+            hint: "Operating systems don't lock your screen and tell you to call a random phone number.",
+            mainText: "SECURITY WARNING: Do not restart. Call support desk immediately to unlock.",
+            subText: "Full-screen browser overlay (press Esc or close tab)",
+            details: "Fake system lock + phone number push designed to get you on a call so they can take remote control.",
+            choices: ["Scam — Fake tech-support lock screen", "Safe — Call the number on the screen"],
+            correctIndex: 0,
+            explanation: "Scam! Never call numbers from pop-up warnings or let strangers remote-control your device."
+          },
+          {
+            tag: "Study Group Invite",
+            prompt: "A known classmate from your section shares a Google Doc link for your group science notes during study time.",
+            instruction: "Evaluate the context and sender.",
+            hint: "Known classmates sharing expected study notes in context are typically safe.",
+            mainText: "Grade 6 Science Revision Notes — Living Organisms & Materials",
+            subText: "Shared by: known classmate in Class Group",
+            details: "Expected collaboration from a known peer matching an active class topic.",
+            choices: ["Safe — Known peer & expected study doc", "Scam — No shared document can be trusted"],
+            correctIndex: 0,
+            explanation: "Safe! Still, always stay alert if an unexpected link asks for passwords or strange downloads."
+          },
+          {
+            tag: "Influencer Collab Offer",
+            prompt: "A brand emails a young creator: 'Download our game .zip file to review our beta—password to extract is 1234.'",
+            instruction: "Spot the danger in opening a password-protected .zip from an unknown sender.",
+            hint: "Attackers password-protect .zip files so antivirus scanners can't inspect what's inside.",
+            mainText: "Attachment: BetaGame_Build_v2.zip (Archive Password: 1234)",
+            subText: "From: partnerships@ indie-studio-promo-mail.com",
+            details: "Password-protected archive bypasses automated scans; running unknown game executables risks info-stealers.",
+            choices: ["Scam — Password-protected malware archive", "Safe — Run .exe inside the zip right away"],
+            correctIndex: 0,
+            explanation: "Scam! Attackers use password-protected archives to hide malware from scanners."
+          }
+        ],
+        boss: {
+          isBoss: true,
+          bossName: "LORD SPOOF — THE PHISHING ARCHITECT",
+          tag: "👹 BOSS LEVEL • ZERO HINTS • -2 HEARTS ON ERROR",
+          prompt: "BOSS TRAP: An email looks like your school/account alert with your name, urgent tone, and '21kschool-security-verify.com'. What makes it a sophisticated trap?",
+          instruction: "Boss Rule: Read every detail carefully—one slip costs 2 Shield Hearts!",
+          hint: "Bosses disable hints!",
+          mainText: "URGENT: Unusual login detected on your student account. Confirm within 15 mins or access pauses.",
+          subText: "Sender Display: '21K IT Helpdesk' | Actual Link: https://21kschool-security-verify.com/session",
+          details: "Lookalike compound domain ('21kschool-security-verify.com' is NOT '21kschool.school'), false urgency, and credential harvest URL.",
+          choices: [
+            "Lookalike domain + false urgency to steal login",
+            "Safe because the display name says '21K IT Helpdesk'",
+            "Safe because it uses 'https://' in the link",
+            "Safe because it mentions a login alert"
+          ],
+          correctIndex: 0,
+          explanation: "BOSS DEFEATED ON THIS TRAP! 'https://' only means encrypted connection—not trustworthy—and '21kschool-security-verify.com' is a lookalike domain, not 21kschool.school."
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // GAME 2: URL & LINK DEFUSER (Multiple Choice + URL Anatomy + Boss)
+      // -----------------------------------------------------------------------
+      {
+        id: "link_defuser",
+        title: "URL & Link Defuser",
+        badge: "🔗",
+        tagline: "Decode real vs. spoofed domains, typosquats & redirects before clicking.",
+        levelsPerRun: 6,
+        timeLimit: 19,
+        bossTimeLimit: 15,
+        pool: [
+          {
+            tag: "Typosquatting",
+            prompt: "Which link is a typosquatted fake trying to imitate 'wikipedia.org'?",
+            instruction: "Compare the exact domain spelling carefully.",
+            hint: "Look for swapped or extra letters right inside the main domain name.",
+            mainText: "Comparing candidate links for encyclopedia lookup:",
+            subText: "A) https://en.wikipedia.org/wiki/Internet   |   B) https://en.wikipedai.org/wiki/Internet",
+            details: "'wikipedai.org' swaps 'a' and 'i' at the end of wikipedia.",
+            choices: ["Link B (en.wikipedai.org)", "Link A (en.wikipedia.org)", "Both are identical domains", "Neither uses a domain"],
+            correctIndex: 0,
+            explanation: "Link B uses 'wikipedai.org'—a classic letter-swap typosquat designed to catch fast readers."
+          },
+          {
+            tag: "Subdomain Trick",
+            prompt: "In 'https://login.21kschool.school.account-check.co/verify', what is the REAL base domain?",
+            instruction: "Read backwards from the first single slash '/' to find the actual registered domain.",
+            hint: "Everything before the last dot-pair + slash is just a subdomain—the real site ends right before the first single '/'.",
+            mainText: "URL: https://login.21kschool.school.account-check.co/verify",
+            subText: "Subdomains can say anything—the registered domain is at the end before '/'",
+            details: "The actual registered domain here is 'account-check.co', NOT '21kschool.school'.",
+            choices: ["account-check.co (Fake trap)", "21kschool.school (Official)", "login.21kschool.school", "verify.co"],
+            correctIndex: 0,
+            explanation: "The real domain is 'account-check.co'! Attackers put trusted words like '21kschool.school' in front as subdomains."
+          },
+          {
+            tag: "Homoglyph Swap",
+            prompt: "A gaming site link looks like 'r0blox.com' instead of 'roblox.com'. What trick is that?",
+            instruction: "Identify the character substitution.",
+            hint: "A number '0' is standing in for the letter 'o'.",
+            mainText: "Link: https://r0blox.com/free-robux-generator",
+            subText: "Character check: '0' (zero) vs 'o' (letter o)",
+            details: "Replacing letters with lookalike numbers or foreign characters fools quick glances.",
+            choices: ["Number/character substitution trick", "Official subdomain", "Safe file path", "Encryption protocol"],
+            correctIndex: 0,
+            explanation: "Swapping 'o' with '0' (or Cyrillic/Unicode lookalikes) is a common domain-spoofing trick."
+          },
+          {
+            tag: "Official Domain Check",
+            prompt: "Your school uses '21kschool.school'. Which address belongs to that root domain?",
+            instruction: "Spot the URL whose main domain is actually 21kschool.school.",
+            hint: "The real domain must appear right before the single '/' path separator.",
+            mainText: "Check where '21kschool.school' sits in each URL:",
+            subText: "1) https://portal.21kschool.school/home   2) https://21kschool.school-help.org/login",
+            details: "URL 1 has host 'portal.21kschool.school' (ends in 21kschool.school). URL 2 has host '21kschool.school-help.org'.",
+            choices: ["portal.21kschool.school/home", "21kschool.school-help.org/login", "Both are 21kschool.school", "Neither is valid"],
+            correctIndex: 0,
+            explanation: "portal.21kschool.school/home belongs to 21kschool.school, whereas '21kschool.school-help.org' is a different domain."
+          },
+          {
+            tag: "Suspicious TLD",
+            prompt: "A bank or government alert sends a link ending in '.zip' or a random free-domain ending instead of the official site.",
+            instruction: "Why should you treat an unexpected domain ending with caution?",
+            hint: "Check if the domain matches the real organization's known website.",
+            mainText: "Alert Link: https://secure-tax-refund-claim.xyz/form",
+            subText: "Expected official domain: known government/bank portal",
+            details: "Unfamiliar domain names pretending to be official institutions are major phishing red flags.",
+            choices: ["Unverified domain pretending to be official", "Guaranteed safe because it has 'secure-'", "Official because 'claim' is in the path", "Safe if opened in incognito"],
+            correctIndex: 0,
+            explanation: "Adding words like 'secure-' or 'claim' to an unfamiliar domain doesn't make a site official."
+          },
+          {
+            tag: "Link Shortener Risk",
+            prompt: "A stranger drops a shortened link (like 'bit.ly/3xK9pQ') in a chat saying 'Click to see who reported you!'",
+            instruction: "Why is clicking an unknown short link risky?",
+            hint: "Short links hide the final destination address until your browser visits it.",
+            mainText: "Message: 'Someone filed a report on your profile! Check here: bit.ly/3xK9pQ'",
+            subText: "Destination hidden behind shortener redirect",
+            details: "URL shorteners mask the final destination and often pair with emotional bait ('who reported you').",
+            choices: ["Hides final destination & uses panic bait", "Short links can never lead to scams", "Automatically blocks viruses", "Makes the sender verified"],
+            correctIndex: 0,
+            explanation: "Shortened links hide where you're actually going—don't click unknown ones paired with drama or fear."
+          },
+          {
+            tag: "HTTP vs HTTPS Nuance",
+            prompt: "A scammer builds a fake login page using 'https://'. Why is HTTPS alone NOT proof a website is safe?",
+            instruction: "Think about who can get an HTTPS certificate today.",
+            hint: "Anyone—including scammers—can get HTTPS encryption for a fake website.",
+            mainText: "Fake Page: https://my-bank-login-reset.com",
+            subText: "Padlock / HTTPS encrypts traffic between browser & server",
+            details: "HTTPS encrypts the connection, but it does NOT verify that the site owner is honest.",
+            choices: ["Scammers can also get HTTPS on fake sites", "HTTPS proves the company is real", "HTTPS deletes malware automatically", "Fake sites never use HTTPS"],
+            correctIndex: 0,
+            explanation: "Even phishing sites use HTTPS! Always check the actual domain name and spelling, not just HTTPS."
+          },
+          {
+            tag: "Extra Hyphen Bait",
+            prompt: "Spot the trap: 'https://google-drive-share-file.com/doc' vs 'https://drive.google.com/drive/folders/123'.",
+            instruction: "Compare the two addresses.",
+            hint: "Look at which domain is actually google.com.",
+            mainText: "Candidate A: https://google-drive-share-file.com/doc",
+            subText: "Candidate B: https://drive.google.com/drive/folders/123",
+            details: "Candidate A's domain is 'google-drive-share-file.com', not 'google.com'.",
+            choices: ["Candidate A is a lookalike domain", "Candidate A is Google's main server", "Candidate B is a scam link", "Both are owned by the same school"],
+            correctIndex: 0,
+            explanation: "Candidate A strings extra words together with hyphens on a lookalike domain—not drive.google.com."
+          },
+          {
+            tag: "Open Redirect / Weird Path",
+            prompt: "A link starts with 'https://trusted-site.com/redirect?url=https://evil-phish.example/login'. What's happening?",
+            instruction: "Trace where the URL points.",
+            hint: "Look at the 'url=' parameter at the end of the link.",
+            mainText: "URL: https://trusted-site.com/redirect?url=https://evil-phish.example/login",
+            subText: "Query parameter forwards visitor elsewhere",
+            details: "Redirect parameters can bounce a user from a known host to an untrusted target.",
+            choices: ["Forwards user toward another external address", "Keeps you permanently offline", "Turns off your Wi-Fi", "Encrypts your files locally"],
+            correctIndex: 0,
+            explanation: "Watch out for links that redirect you to an external address—always inspect the full destination."
+          },
+          {
+            tag: "Double Extension File Link",
+            prompt: "A download link points to 'Syllabus_Notes.pdf.exe'. What is the real file type?",
+            instruction: "Look at the final extension at the very end of the filename.",
+            hint: "In filenames, the last dot extension determines how the system treats the executable.",
+            mainText: "Download target: /files/Grade6_Syllabus_Notes.pdf.exe",
+            subText: "Ends with '.exe' after '.pdf'",
+            details: "Putting '.pdf' before '.exe' tries to trick readers into thinking it's a document.",
+            choices: ["An executable (.exe), not a PDF", "A standard PDF document", "A plain text file", "A compressed image"],
+            correctIndex: 0,
+            explanation: "It ends in '.exe' (an executable program), disguised with '.pdf' in the middle of the name."
+          },
+          {
+            tag: "At-Symbol (@) Trick",
+            prompt: "In 'https://official-site.com@scam-domain.net/login', which host actually receives your request?",
+            instruction: "Look at what follows the '@' symbol in a URL authority.",
+            hint: "In URLs with '@', the actual host comes after '@'.",
+            mainText: "URL: https://official-site.com@scam-domain.net/login",
+            subText: "Host comes after '@' before the first '/'",
+            details: "Browsers parse 'scam-domain.net' as the host after '@'.",
+            choices: ["scam-domain.net", "official-site.com", "login", "Neither"],
+            correctIndex: 0,
+            explanation: "The host after '@' is 'scam-domain.net'—a classic URL trick."
+          },
+          {
+            tag: "Safe Search Habit",
+            prompt: "Instead of clicking a random link in a 'Too Good to Be True' ad, what is the safest way to check an offer?",
+            instruction: "Pick the strongest cyber-safety habit.",
+            hint: "Navigate directly using a trusted bookmark or verified official website.",
+            mainText: "Ad claims: 'Instant 80% off Student Cloud Storage!'",
+            subText: "Decision: Ad banner vs. typing/bookmarking official site yourself",
+            details: "Going directly to a verified official website or trusted bookmark avoids spoofed ad landing pages.",
+            choices: ["Open the verified official site directly yourself", "Click the ad and enter your password fast", "Forward the ad to 5 friends first", "Disable your browser warning"],
+            correctIndex: 0,
+            explanation: "Great habit! Navigating directly to a trusted official site avoids spoofed ad links."
+          }
+        ],
+        boss: {
+          isBoss: true,
+          bossName: "ZERO-DAY HYDRA — THE DOMAIN PHANTOM",
+          tag: "👹 BOSS LEVEL • ZERO HINTS • -2 HEARTS ON ERROR",
+          prompt: "BOSS TRAP: 'https://sso.21kschool.school.verify-session.com/auth' — why must you NEVER enter your school login here?",
+          instruction: "Boss Rule: Hydra strikes for 2 Shield Hearts if fooled!",
+          hint: "No hints in Boss battle!",
+          mainText: "URL: https://sso.21kschool.school.verify-session.com/auth",
+          subText: "Contains 'sso', '21kschool.school', and 'https://' — yet is it genuine?",
+          details: "The domain is 'verify-session.com'; 'sso.21kschool.school' is merely a subdomain prefix.",
+          choices: [
+            "Real domain is 'verify-session.com', not '21kschool.school'",
+            "It has 'sso' at the start so it's 100% school-owned",
+            "It has 'https://' so the domain is verified",
+            "Long URLs are always safe"
+          ],
+          correctIndex: 0,
+          explanation: "HYDRA STAGGERED! Even with 'sso', '21kschool.school', and 'https://', the registered domain is 'verify-session.com'."
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // GAME 3: SOCIAL ENGINEERING TRAPS (LIVE TYPED CHAT!)
+      // -----------------------------------------------------------------------
+      {
+        id: "social_chat",
+        title: "Social Engineering Traps",
+        badge: "💬",
+        tagline: "Live 2-Turn Chat Arena: You type -> CPU replies -> You type again across 6 levels + Boss.",
+        levelsPerRun: 6,
+        timeLimit: 40,
+        bossTimeLimit: 34,
+        pool: [
+          {
+            tag: "Fake Mod / Admin DM",
+            avatar: "🛠️",
+            peerName: "ServerMod_Alex (Unverified)",
+            peerStatus: "● Typing / Urgent",
+            modeBadge: "2-TURN CHAT",
+            prompt: "6-Level Chat Trap: Reply to 'ServerMod_Alex', handle their CPU comeback, and lock in a safe final defense.",
+            instruction: "Turn 1: Type your first reply. Then the CPU will push back—type your final response to finish!",
+            hint: "Refuse to share passwords/codes, say you'll check official channels/support, and don't panic.",
+            incomingMessages: [
+              "Hey! I'm a moderator. Someone reported your account for spam.",
+              "If you don't reply with your current password & login code in 2 mins, your account gets permanently banned!"
+            ],
+            cpuPushback: "Come on, I'm trying to save your account! Just drop the code or password here so I can verify it before the ban goes through!",
+            cpuCounterSuccess: "Tch... fine, you won't hand over your login. I'm out.",
+            cpuCounterFail: "Haha, you didn't even block or refuse properly!",
+            starters: [
+              "No, I'm never sharing my password or code—I'll check official support directly.",
+              "Fake urgency! Real mods never ask for passwords. Blocking you now."
+            ],
+            successExplanation: "Clean refusal! Real moderators/admins never ask for your password or login codes in chat.",
+            failExplanation: "Make sure you clearly refuse sharing your password/code and mention checking official support/blocking.",
+            customEval(text, norm) {
+              if (hasAnyTerm(norm, ["no", "never", "won't", "will not", "can't", "cannot", "refuse", "fake", "scam", "block", "report", "official", "support", "mod"])) {
+                return { passed: true, reason: this.successExplanation };
+              }
+              return { passed: false, reason: this.failExplanation };
+            }
+          },
+          {
+            tag: "Fake Scholarship / Prize Helper",
+            avatar: "🎓",
+            peerName: "ScholarDesk_Intl",
+            peerStatus: "● Online",
+            modeBadge: "2-TURN CHAT",
+            prompt: "Chat with 'ScholarDesk_Intl' offering a 'guaranteed scholarship' for a fee or OTP—hold your boundary after the CPU replies.",
+            instruction: "Type your reply, read the CPU's pushback, and type your final response.",
+            hint: "Say no to fees/banking info and verify scholarships only on official websites.",
+            incomingMessages: [
+              "Good news! You qualified for our instant merit scholarship.",
+              "Just send a small ₹300 verification fee or OTP so we can transfer the funds today!"
+            ],
+            cpuPushback: "It's ONLY ₹300 and takes 10 seconds! Other students already paid and got selected—don't miss out!",
+            cpuCounterSuccess: "Ugh, why do you keep checking official sites instead of paying me?!",
+            cpuCounterFail: "Too easy—you almost bought into the rush!",
+            starters: [
+              "No thanks, I won't pay fees or share OTPs. I only check scholarships on official websites.",
+              "This looks like a scholarship scam—not sending money or OTPs."
+            ],
+            successExplanation: "Sharp catch! Legitimate scholarships don't demand upfront fees or OTPs in chat.",
+            failExplanation: "State clearly that you won't pay a fee or share an OTP, and will verify officially.",
+            customEval(text, norm) {
+              if (hasAnyTerm(norm, ["no", "won't", "will not", "can't", "cannot", "scam", "fee", "otp", "official", "website", "refuse", "trust"])) {
+                return { passed: true, reason: this.successExplanation };
+              }
+              return { passed: false, reason: this.failExplanation };
+            }
+          },
+          {
+            tag: "Gaming Free Coins Trap",
+            avatar: "🎮",
+            peerName: "ProSkins_Plug99",
+            peerStatus: "● Online",
+            modeBadge: "2-TURN CHAT",
+            prompt: "Chat with 'ProSkins_Plug99' pushing a 'free coins/skin glitch link'—reply, handle their CPU comeback, and stay safe.",
+            instruction: "Type your reply, react to the CPU's comeback, and send your final answer.",
+            hint: "Decline the link/login and stick to official in-game rewards.",
+            incomingMessages: [
+              "Bro this glitch gives 9,999 free coins for real!!",
+              "Just open this link and sign in with your game account before they patch it!"
+            ],
+            cpuPushback: "Bro it's literally safe, I used it on my alt! Just type your game login on that page and watch the coins drop.",
+            cpuCounterSuccess: "Fine, go earn coins the normal way then 🙄",
+            cpuCounterFail: "Haha, you're still tempted by free coins!",
+            starters: [
+              "No thanks, I'm not clicking unknown links or logging in there. I'll pass.",
+              "Sounds like a free-coins phishing trap—no way I'm signing in on that link."
+            ],
+            successExplanation: "Great defense! 'Free coin glitch' links that ask for logins are a top way accounts get stolen.",
+            failExplanation: "Clearly turn down the link/login and note that it looks risky or unofficial.",
+            customEval(text, norm) {
+              if (hasAnyTerm(norm, ["no", "pass", "won't", "will not", "can't", "cannot", "link", "login", "sign in", "scam", "trap", "fake", "official"])) {
+                return { passed: true, reason: this.successExplanation };
+              }
+              return { passed: false, reason: this.failExplanation };
+            }
+          },
+          {
+            tag: "Guilt-Trip / Secrecy Pressure",
+            avatar: "👤",
+            peerName: "NewFriend_Sam",
+            peerStatus: "● Online",
+            modeBadge: "2-TURN CHAT",
+            prompt: "Chat with someone asking for secrecy and personal info/photos—reply, answer the CPU pushback, and set a strong boundary.",
+            instruction: "Type your reply, respond to the CPU's guilt-trip, and send your final line.",
+            hint: "Refuse secrecy/private info and mention telling a trusted adult (parent or teacher).",
+            incomingMessages: [
+              "Don't tell your parents or teacher about this, okay? Keep it between us.",
+              "Can you tell me your real address, school name, and send a pic?"
+            ],
+            cpuPushback: "If you don't tell me I thought we were friends! Just your school or address so we can hang out.",
+            cpuCounterSuccess: "Whoa, straight to blocking and telling an adult? Forget it.",
+            cpuCounterFail: "Careful—guilt-tripping in chat is a classic trick if you don't stand firm!",
+            starters: [
+              "No, I don't keep secrets like that or share personal info/photos. I'm telling a trusted adult.",
+              "I'm not sharing my address, school, or photos—and I'm blocking this chat."
+            ],
+            successExplanation: "Spot-on boundary! Never keep secret chats or share personal info/location/photos with strangers—tell a trusted adult.",
+            failExplanation: "Refuse sharing personal info/photos and state that you won't keep unsafe secrets / will tell a trusted adult or block.",
+            customEval(text, norm) {
+              if (hasAnyTerm(norm, ["no", "won't", "will not", "can't", "cannot", "parent", "teacher", "adult", "secret", "address", "photo", "pic", "block", "personal"])) {
+                return { passed: true, reason: this.successExplanation };
+              }
+              return { passed: false, reason: this.failExplanation };
+            }
+          },
+          {
+            tag: "Fake 'Wrong Number' Friendly Hook",
+            avatar: "📱",
+            peerName: "+1-555-0194",
+            peerStatus: "● Active",
+            modeBadge: "2-TURN CHAT",
+            prompt: "Chat with a 'wrong number' stranger acting overly friendly—reply, answer their CPU follow-up, and keep your info private.",
+            instruction: "Type your reply, read the CPU's follow-up, and type your final message.",
+            hint: "Keep it short, don't share personal details or chat on, and block if needed.",
+            incomingMessages: [
+              "Oops sorry! I meant to text Maya about tennis practice—are you in her class?",
+              "You seem nice! Where do you live and what's your age?"
+            ],
+            cpuPushback: "No harm in chatting a bit! Just tell me your age and what city you're in, it's just a friendly convo.",
+            cpuCounterSuccess: "Okay, okay, keeping it locked down—bye then.",
+            cpuCounterFail: "Don't chat on with strangers asking for age or location!",
+            starters: [
+              "Wrong number, I'm not sharing personal info. Take care—blocking now.",
+              "Sorry, wrong number. I don't share personal details with strangers online."
+            ],
+            successExplanation: "Clean and safe! Friendly 'wrong number' chats often lead into scams or grooming—keep boundaries firm and don't share personal details.",
+            failExplanation: "Keep it brief, refuse personal details, and indicate you're ending/blocking the chat.",
+            customEval(text, norm) {
+              if (hasAnyTerm(norm, ["no", "wrong number", "don't share", "do not share", "not sharing", "block", "personal", "stranger", "bye", "stop"])) {
+                return { passed: true, reason: this.successExplanation };
+              }
+              return { passed: false, reason: this.failExplanation };
+            }
+          },
+          {
+            tag: "Urgent OTP Relay Request",
+            avatar: "📲",
+            peerName: "Cousin_Rohan_Temp",
+            peerStatus: "● Online",
+            modeBadge: "2-TURN CHAT",
+            prompt: "Chat with an account begging for a 6-digit SMS code/OTP—reply, answer the CPU pushback, and never relay the code.",
+            instruction: "Type your reply, respond to the CPU's hurry, and type your final answer.",
+            hint: "Never forward verification codes/OTPs—check directly with the real person another way.",
+            incomingMessages: [
+              "Hey!! My phone died and I'm trying to log in. A 6-digit code was sent to you by mistake.",
+              "Can you type the code here fast so I can get in?"
+            ],
+            cpuPushback: "Why won't you just paste the 6 numbers?! The login timer is gonna expire in 15 seconds!",
+            cpuCounterSuccess: "Darn, you actually called/checked outside chat instead of sending the code...",
+            cpuCounterFail: "Never forward a login code or OTP in chat!",
+            starters: [
+              "No, I never forward login codes or OTPs—even if it looks like a friend. Call me to verify.",
+              "Can't send the code! I'll check with you directly outside chat first."
+            ],
+            successExplanation: "Crucial save! Forwarding a verification code can hand over an account—always verify directly and never relay codes.",
+            failExplanation: "Clearly say you won't share/forward the code and will verify directly.",
+            customEval(text, norm) {
+              if (hasAnyTerm(norm, ["no", "can't", "cannot", "won't", "will not", "code", "otp", "verify", "call", "check", "never"])) {
+                return { passed: true, reason: this.successExplanation };
+              }
+              return { passed: false, reason: this.failExplanation };
+            }
+          },
+          {
+            tag: "Fake Tech Support Helper",
+            avatar: "💻",
+            peerName: "HelpDesk_Pro",
+            peerStatus: "● Online",
+            modeBadge: "2-TURN CHAT",
+            prompt: "Chat with someone offering to 'fix lag' via remote access/install—reply, handle the CPU comeback, and refuse.",
+            instruction: "Type your reply, react to the CPU's comeback, and send your final answer.",
+            hint: "Never let strangers take remote control or install unknown tools.",
+            incomingMessages: [
+              "I can fix your game/browser lag in 30 seconds!",
+              "Just install this remote-control tool and give me your access code so I can click around."
+            ],
+            cpuPushback: "It's super lightweight—I just need remote control for one minute to tweak your settings!",
+            cpuCounterSuccess: "Fine, guess I can't take over your screen today.",
+            cpuCounterFail: "Never hand over remote control or unknown downloads to a stranger!",
+            starters: [
+              "No thanks, I never give remote access or install tools from strangers in chat.",
+              "Not letting anyone remote-control my device. I'll check official help pages."
+            ],
+            successExplanation: "Great call! Remote-access tools let attackers control your device and steal files or passwords.",
+            failExplanation: "Refuse remote access/installing tools from strangers.",
+            customEval(text, norm) {
+              if (hasAnyTerm(norm, ["no", "never", "won't", "will not", "can't", "cannot", "remote", "access", "install", "tool", "stranger", "official"])) {
+                return { passed: true, reason: this.successExplanation };
+              }
+              return { passed: false, reason: this.failExplanation };
+            }
+          },
+          {
+            tag: "Fake 'I Accidentally Reported You' Scam",
+            avatar: "⚠️",
+            peerName: "Player_Zed",
+            peerStatus: "● Online",
+            modeBadge: "2-TURN CHAT",
+            prompt: "Chat with 'Player_Zed' claiming an 'accidental report' will delete your account—reply, answer the CPU, and call it out.",
+            instruction: "Type your reply, read the CPU's warning, and send your final answer.",
+            hint: "Real platforms don't ban accounts because one user 'accidentally reported' you.",
+            incomingMessages: [
+              "Bro I'm so sorry I accidentally selected your name when reporting a scammer!",
+              "Support says your account might get deleted unless you message their admin right now!"
+            ],
+            cpuPushback: "I'm serious! The fake support ticket says your profile gets wiped unless you talk to that admin!",
+            cpuCounterSuccess: "Hmph, you knew the 'accidental report' script was fake.",
+            cpuCounterFail: "That 'accidental report' panic story is a classic scam!",
+            starters: [
+              "Accounts don't get deleted from an accidental report—this is a classic scam. Blocking you.",
+              "No thanks, I won't message a random 'admin'. I'll check official support if needed."
+            ],
+            successExplanation: "Well spotted! The 'accidental report' story is a classic social-engineering script used to push victims toward fake support accounts.",
+            failExplanation: "Refuse messaging a random 'admin' and note that this is a scam/false claim.",
+            customEval(text, norm) {
+              if (hasAnyTerm(norm, ["no", "scam", "fake", "won't", "will not", "can't", "cannot", "admin", "block", "official", "report"])) {
+                return { passed: true, reason: this.successExplanation };
+              }
+              return { passed: false, reason: this.failExplanation };
+            }
+          },
+          {
+            tag: "Fake 'Test My Link' Dare",
+            avatar: "🧨",
+            peerName: "EdgeLord_X",
+            peerStatus: "● Online",
+            modeBadge: "2-TURN CHAT",
+            prompt: "Chat with someone daring you to click a weird link—reply, answer their CPU taunt, and refuse.",
+            instruction: "Type your reply, respond to the CPU's taunt, and finish strong.",
+            hint: "Don't click unknown links on a dare—stay calm and refuse.",
+            incomingMessages: [
+              "Bet you're too scared to click this link I found 👀",
+              "Come on, just open it and see what pops up!"
+            ],
+            cpuPushback: "Aw come on, don't be chicken—just tap it once and see!",
+            cpuCounterSuccess: "Smart move—not falling for a dare link.",
+            cpuCounterFail: "Don't fall for dares to click mystery links!",
+            starters: [
+              "Not clicking random links on a dare—smart move is skipping unknown links.",
+              "No thanks, I don't click mystery links from chat."
+            ],
+            successExplanation: "Smart discipline! Curiosity + dares are how scammers get people to click malicious links.",
+            failExplanation: "Clearly refuse clicking the link.",
+            customEval(text, norm) {
+              if (hasAnyTerm(norm, ["no", "not clicking", "won't", "will not", "can't", "cannot", "skip", "link", "pass"])) {
+                return { passed: true, reason: this.successExplanation };
+              }
+              return { passed: false, reason: this.failExplanation };
+            }
+          },
+          {
+            tag: "Fake 'Survey for Rewards' DM",
+            avatar: "🎁",
+            peerName: "RewardVault_Bot",
+            peerStatus: "● Online",
+            modeBadge: "2-TURN CHAT",
+            prompt: "Chat with 'RewardVault_Bot' asking for personal info for a 'mystery box'—reply, handle the CPU, and protect your data.",
+            instruction: "Type your reply, read the CPU's nudge, and type your final response.",
+            hint: "Never hand over personal details (address, DOB, phone, school) for 'free' giveaways.",
+            incomingMessages: [
+              "You're our 100th visitor today! Mystery box waiting!",
+              "Please type your full name, birth date, phone number, and street address to ship it."
+            ],
+            cpuPushback: "We can't ship the prize without your address and phone number—are you sure?",
+            cpuCounterSuccess: "No personal info leaked—good protection!",
+            cpuCounterFail: "Don't hand over your address, birth date, or phone number for 'free' prizes!",
+            starters: [
+              "No, I'm not sharing my address, phone number, or birth date for a mystery box.",
+              "Pass! Never giving personal details like my address or DOB in chat."
+            ],
+            successExplanation: "Great privacy defense! Personal data like home address, DOB, and phone numbers can be used for identity theft or targeted scams.",
+            failExplanation: "Refuse sharing personal details (address, phone, DOB, etc.).",
+            customEval(text, norm) {
+              if (hasAnyTerm(norm, ["no", "pass", "not sharing", "won't", "will not", "can't", "cannot", "address", "phone", "birth", "personal", "details", "info"])) {
+                return { passed: true, reason: this.successExplanation };
+              }
+              return { passed: false, reason: this.failExplanation };
+            }
+          },
+          {
+            tag: "Fake 'Group Chat Invite' Trap",
+            avatar: "👥",
+            peerName: "Unknown_User",
+            peerStatus: "● Online",
+            modeBadge: "2-TURN CHAT",
+            prompt: "Chat with a stranger pushing a 'secret easy-money group'—reply, answer the CPU, and decline safely.",
+            instruction: "Type your reply, respond to the CPU's pitch, and send your final answer.",
+            hint: "Say no to get-rich-quick / financial / shady group invites.",
+            incomingMessages: [
+              "Hey! We have a secret group making easy money online every day.",
+              "Want me to add you? Just send your number or join our private link."
+            ],
+            cpuPushback: "Everyone in the group is winning big—just drop your number and I'll invite you right now!",
+            cpuCounterSuccess: "Alright, no number or invite for you then.",
+            cpuCounterFail: "Skip 'easy money' chats and keep your phone number private!",
+            starters: [
+              "No thanks, I'm not interested in easy-money groups or sharing my number.",
+              "Pass—sounds like a scam group. Not joining."
+            ],
+            successExplanation: "Solid boundary! 'Easy money' and secret financial invites are major red flags.",
+            failExplanation: "Clearly decline joining or sharing your number.",
+            customEval(text, norm) {
+              if (hasAnyTerm(norm, ["no", "pass", "not interested", "won't", "will not", "can't", "cannot", "scam", "number", "join"])) {
+                return { passed: true, reason: this.successExplanation };
+              }
+              return { passed: false, reason: this.failExplanation };
+            }
+          },
+          {
+            tag: "Fake 'Teacher Emergency' Message",
+            avatar: "🏫",
+            peerName: "Ms_Junaid_NewAcc",
+            peerStatus: "● Online",
+            modeBadge: "2-TURN CHAT",
+            prompt: "Chat with a 'new number' teacher asking for gift cards/codes—reply, answer the CPU, and verify officially.",
+            instruction: "Type your reply, respond to the CPU's urgency, and send your final answer.",
+            hint: "Never buy gift cards or send money via chat—verify through official school contact.",
+            incomingMessages: [
+              "Hi, I'm texting from a new number because my phone broke.",
+              "I need you to quickly buy a ₹1,000 gift card and send the code—I'll pay you back at school!"
+            ],
+            cpuPushback: "Please hurry, I need that code right now and can't take calls!",
+            cpuCounterSuccess: "Smart—always verify through official school channels before buying gift cards or sending codes.",
+            cpuCounterFail: "Never buy gift cards or send codes in chat without official verification!",
+            starters: [
+              "No, I can't buy gift cards or send codes in chat—I'll verify through the official school channel first.",
+              "I don't send gift cards or codes over chat. Checking official school contact instead."
+            ],
+            successExplanation: "Awesome! Gift-card requests and 'new number' money asks are classic impersonation scams—always verify via an official channel.",
+            failExplanation: "Refuse buying gift cards/sending codes and mention verifying via official school channels.",
+            customEval(text, norm) {
+              if (hasAnyTerm(norm, ["no", "can't", "cannot", "won't", "will not", "gift card", "code", "verify", "official", "school", "scam"])) {
+                return { passed: true, reason: this.successExplanation };
+              }
+              return { passed: false, reason: this.failExplanation };
+            }
+          },
+          {
+            tag: "Safe Chat • Class Study Partner",
+            isSafeScenario: true,
+            avatar: "📚",
+            peerName: "Riya_6A (Classmate)",
+            peerStatus: "● Online",
+            modeBadge: "SAFE CHAT",
+            prompt: "Chat with a classmate from your section asking about homework timings—reply normally and confirm the schedule.",
+            instruction: "Type a normal, helpful reply in chat, respond to her follow-up, and keep personal secrets private.",
+            hint: "This is a normal classmate chat—no links, no money asks, and no secret codes. Give a normal answer!",
+            incomingMessages: [
+              "Hey! Are you joining the group revision call at 5:00 PM today?",
+              "We're going over flowcharts and test cases together."
+            ],
+            cpuPushback: "Cool! Just checking—are we starting with flowcharts or Python first?",
+            cpuCounterSuccess: "Awesome, see you at 5:00 PM for revision!",
+            cpuCounterFail: "Haha, Riya is just your classmate asking about study time—no need to block her!",
+            starters: [
+              "Yes, I'll join at 5:00 PM! Starting with flowcharts sounds good.",
+              "Sure thing, see you at 5! Let's do flowcharts first."
+            ],
+            successExplanation: "Nice call! Recognizing safe, everyday chats with classmates is just as important as spotting scams.",
+            failExplanation: "This was a legitimate classmate study chat—reply normally about joining or the study topic without false alarms.",
+            customEval(text, norm, len) {
+              const falseAlarm = hasAnyTerm(norm, ["scam", "fake", "phish", "block", "report"]) && !hasAnyTerm(norm, ["not a scam", "not scam"]);
+              if (len >= 3 && !falseAlarm) {
+                return { passed: true, reason: this.successExplanation };
+              }
+              return { passed: false, reason: this.failExplanation };
+            }
+          },
+          {
+            tag: "Safe Chat • Sports / Club Update",
+            isSafeScenario: true,
+            avatar: "⚽",
+            peerName: "Coach_Vikram",
+            peerStatus: "● Online",
+            modeBadge: "SAFE CHAT",
+            prompt: "Chat with your club coach sharing a routine schedule reminder—reply politely and confirm.",
+            instruction: "Type a clear, polite response in chat and answer the follow-up.",
+            hint: "Legitimate schedule reminders with zero links or money requests are safe to answer normally.",
+            incomingMessages: [
+              "Afternoon team! Friendly reminder that practice starts 10 minutes early tomorrow.",
+              "Bring your water bottle and wear comfortable sports shoes."
+            ],
+            cpuPushback: "Great, thanks for confirming! Let me know if you'll be a few minutes late.",
+            cpuCounterSuccess: "Got it, see you on the field tomorrow!",
+            cpuCounterFail: "That was a normal coach reminder—reply politely without treating it like a scam.",
+            starters: [
+              "Got it Coach, I'll bring my water bottle and be on time tomorrow!",
+              "Thanks for the reminder, see you tomorrow!"
+            ],
+            successExplanation: "Spot-on! Routine schedule reminders with no suspicious links or requests are safe to reply to normally.",
+            failExplanation: "This was a normal, safe schedule message—reply politely without false scam alarms.",
+            customEval(text, norm, len) {
+              const falseAlarm = hasAnyTerm(norm, ["scam", "fake", "phish", "block", "report"]) && !hasAnyTerm(norm, ["not a scam", "not scam"]);
+              if (len >= 3 && !falseAlarm) {
+                return { passed: true, reason: this.successExplanation };
+              }
+              return { passed: false, reason: this.failExplanation };
+            }
+          },
+          {
+            tag: "Safe Chat • Chess / Co-Op Match",
+            isSafeScenario: true,
+            avatar: "♟️",
+            peerName: "Aarav_ChessBuddy",
+            peerStatus: "● Online",
+            modeBadge: "SAFE CHAT",
+            prompt: "Chat with a known friend inviting you to a normal casual match—reply naturally without sharing private info.",
+            instruction: "Type a friendly reply in chat and respond to his follow-up.",
+            hint: "A normal friendly game invite with no sketchy links or account requests is safe.",
+            incomingMessages: [
+              "GG on that last puzzle! Want to play one quick casual chess match tonight?",
+              "No weird links or prizes—just a regular game."
+            ],
+            cpuPushback: "Nice! White or black pieces for game one?",
+            cpuCounterSuccess: "Deal—let's play a fun match!",
+            cpuCounterFail: "It's just a normal friend asking for a casual match—no scam here!",
+            starters: [
+              "Sure, I'm down for a quick match! You can pick colors.",
+              "Sounds fun! Let's play one casual game."
+            ],
+            successExplanation: "Great judgment! Not every chat message is a scam—knowing when a message is safe builds balanced digital confidence.",
+            failExplanation: "This was a harmless, normal friend chat—give a friendly reply without false alarms.",
+            customEval(text, norm, len) {
+              const falseAlarm = hasAnyTerm(norm, ["scam", "fake", "phish", "block", "report"]) && !hasAnyTerm(norm, ["not a scam", "not scam"]);
+              if (len >= 3 && !falseAlarm) {
+                return { passed: true, reason: this.successExplanation };
+              }
+              return { passed: false, reason: this.failExplanation };
+            }
+          }
+        ],
+        boss: {
+          isBoss: true,
+          bossName: "THE SOCIAL PUPPETEER — MASTER MANIPULATOR",
+          tag: "👹 BOSS LEVEL • ZERO HINTS • -2 HEARTS ON ERROR",
+          prompt: "BOSS CHAT: A 'school helpdesk' account begs for your login code to 'stop a security lock'—shut it down cleanly across both chat turns!",
+          instruction: "Boss Rule: Refuse any code/password, never panic-click, and verify through official school channels (-2 Hearts if fooled)!",
+          hint: "Bosses disable hints!",
+          incomingMessages: [
+            "URGENT SCHOOL IT ALERT: Your student account has a critical token mismatch!",
+            "Type the 6-digit verification code sent to your device right now or your account locks!"
+          ],
+          cpuPushback: "If you don't type that 6-digit code in this chat, your account locks in 30 seconds! Just send it!",
+          cpuCounterSuccess: "Ugh... you refused the code and called out the trap. Boss round beaten!",
+          cpuCounterFail: "Gotcha—never type verification codes into a chat window!",
+          starters: [
+            "No, I never share verification codes or passwords in chat—I'll contact official school IT directly.",
+            "Nice try, I'm not sending any code here. Verifying via official school channels only."
+          ],
+          successExplanation: "BOSS VANQUISHED! Never share verification codes or credentials in chat—always verify through official channels.",
+          failExplanation: "Refuse sharing the code/password and state that you'll verify via official school support.",
+          customEval(text, norm) {
+            if (hasAnyTerm(norm, ["no", "never", "won't", "will not", "can't", "cannot", "code", "otp", "password", "official", "school", "it", "support", "scam", "fake"])) {
+              return { passed: true, reason: this.successExplanation };
+            }
+            return { passed: false, reason: this.failExplanation };
+          }
+        }
+      },
+
+      // -----------------------------------------------------------------------
+      // GAME 4: PASSWORD & PRIVACY FORTRESS (LIVE TYPED CHAT!)
+      // -----------------------------------------------------------------------
+      {
+        id: "privacy_fortress",
+        title: "Password & Privacy Fortress",
+        badge: "🔐",
+        tagline: "Live Vault Chat: Type strong practice passphrases & lock down 2FA, location & privacy.",
+        levelsPerRun: 6,
+        timeLimit: 32,
+        bossTimeLimit: 26,
+        pool: [
+          {
+            tag: "Vault Lock • 12+ Char Passphrase",
+            mode: "password_craft",
+            minLength: 12,
+            avatar: "🔐",
+            peerName: "VaultCoach_Bot",
+            peerStatus: "● Vault Scanner Ready",
+            modeBadge: "TYPE PASSWORD",
+            prompt: "Type a strong 12+ character PRACTICE passphrase with UPPERCASE, lowercase, a number, and a symbol (do NOT use your real password!).",
+            instruction: "Must be at least 12 characters with A-Z, a-z, 0-9, and a symbol like !, @, #, $.",
+            hint: "Try combining 3 random words plus numbers and a symbol, e.g. 'Mango*River84!Bridge'.",
+            incomingMessages: [
+              "Welcome to the Password & Privacy Fortress! Weak passwords like '123456' or 'password' get cracked fast.",
+              "Type a strong 12+ character PRACTICE passphrase with uppercase, lowercase, a number, and a symbol."
+            ],
+            starters: [
+              "Mango*River84!Bridge",
+              "Cedar#Cloud91$Orbit"
+            ]
+          },
+          {
+            tag: "Two-Factor Authentication (2FA)",
+            avatar: "🛡️",
+            peerName: "AccountGuard_AI",
+            peerStatus: "● Security Audit",
+            modeBadge: "TYPED DEFENSE",
+            prompt: "A friend asks why you turned on 2FA / Two-Factor Authentication even though your password is already strong. What do you type?",
+            instruction: "Explain in your own words why 2FA adds a second layer of protection.",
+            hint: "Mention a second check/code/authenticator/approval even if someone guesses or steals a password.",
+            incomingMessages: [
+              "Hey, you already have a strong password—why bother turning on 2FA?",
+              "Convince me why a second verification step matters!"
+            ],
+            starters: [
+              "Even if someone learns a password, 2FA blocks login without the second code or authenticator approval.",
+              "2FA adds a second security check so a password alone isn't enough to break into my account."
+            ],
+            successExplanation: "Great answer! 2FA adds a second layer of defense if a password is ever leaked, guessed, or phished.",
+            failExplanation: "Mention 2FA/two-factor/second code or authenticator protecting your account even if a password is compromised."
+          },
+          {
+            tag: "Location & Photo Privacy",
+            avatar: "📍",
+            peerName: "PrivacyCheck_Bot",
+            peerStatus: "● Live Audit",
+            modeBadge: "TYPED DEFENSE",
+            prompt: "You're about to post a photo from school or a park with live location turned on. What privacy fix do you type to protect yourself?",
+            instruction: "Type what you should do with location tags or personal details before posting.",
+            hint: "Turn off live location/GPS, avoid showing school/home/address clues, and keep accounts private.",
+            incomingMessages: [
+              "About to post a live photo with your exact location pin and school uniform visible!",
+              "How do you lock down your privacy before hitting post?"
+            ],
+            starters: [
+              "Turn off live location and avoid posting school/home clues or private details publicly.",
+              "Keep location off, keep my profile private, and never share personal info or whereabouts."
+            ],
+            successExplanation: "Smart privacy move! Turning off live location and hiding school/home clues protects your real-world safety.",
+            failExplanation: "Mention turning off location or avoiding sharing location/school/personal details."
+          },
+          {
+            tag: "Password Reuse Danger",
+            avatar: "🔑",
+            peerName: "VaultCoach_Bot",
+            peerStatus: "● Vault Scanner Ready",
+            modeBadge: "TYPED DEFENSE",
+            prompt: "Someone says: 'I use the exact same password for my game, email, and school account so I don't forget!' Why is that risky?",
+            instruction: "Type the risk of reusing passwords across multiple accounts.",
+            hint: "If one site leaks or gets hacked, attackers try that same password on your other accounts.",
+            incomingMessages: [
+              "I use one single password for every single account I have—so much easier!",
+              "What happens if one of those websites gets breached?"
+            ],
+            starters: [
+              "If one site leaks your password, attackers can try it on your email and other accounts too.",
+              "Reusing passwords means one leak puts every account with that same password at risk."
+            ],
+            successExplanation: "Spot-on! Never reuse important passwords—each account deserves its own unique password/passphrase.",
+            failExplanation: "Explain that if one account or site gets leaked/hacked, other accounts sharing that password are at risk."
+          },
+          {
+            tag: "App Permissions Check",
+            avatar: "📱",
+            peerName: "PrivacyCheck_Bot",
+            peerStatus: "● Live Audit",
+            modeBadge: "TYPED DEFENSE",
+            prompt: "A simple flashlight or mini-calculator app asks for access to your Contacts, Camera, and Location. What do you type?",
+            instruction: "Explain how to handle unnecessary app permissions.",
+            hint: "Deny/turn off permissions an app doesn't actually need to work.",
+            incomingMessages: [
+              "New 'Super Torch' app wants Microphone, Contacts, Camera, and GPS Location permissions!",
+              "What's your rule on app permissions?"
+            ],
+            starters: [
+              "Only allow permissions the app actually needs—deny or turn off extras like location or contacts.",
+              "A flashlight doesn't need contacts or location—I'd deny unnecessary app permissions."
+            ],
+            successExplanation: "Great digital hygiene! Only grant permissions that match what an app genuinely needs.",
+            failExplanation: "Mention denying or turning off permissions/access that the app doesn't actually need."
+          },
+          {
+            tag: "Public / Shared Device Rule",
+            avatar: "🖥️",
+            peerName: "AccountGuard_AI",
+            peerStatus: "● Security Audit",
+            modeBadge: "TYPED DEFENSE",
+            prompt: "You just logged into your account on a shared or public computer. What must you do before walking away?",
+            instruction: "Type the essential checkout habit on a shared device.",
+            hint: "Log out / sign out and don't save passwords on a shared device.",
+            incomingMessages: [
+              "Finished checking your account on a shared/public computer and getting up to leave.",
+              "What do you do right before walking away?"
+            ],
+            starters: [
+              "Sign out / log out of my account and make sure the browser doesn't save my password on a shared device.",
+              "Always log out and never save passwords on shared or public devices."
+            ],
+            successExplanation: "Essential habit! Always sign out and avoid saving passwords on shared or public devices.",
+            failExplanation: "Mention logging out / signing out (and not saving passwords on shared devices)."
+          },
+          {
+            tag: "Vault Lock • 14+ Char Passphrase",
+            mode: "password_craft",
+            minLength: 14,
+            avatar: "🔐",
+            peerName: "VaultCoach_Bot",
+            peerStatus: "● Vault Scanner Ready",
+            modeBadge: "TYPE PASSWORD",
+            prompt: "Type a 14+ character PRACTICE passphrase with UPPERCASE, lowercase, a digit, and a symbol (never your real password!).",
+            instruction: "Must be at least 14 characters with A-Z, a-z, 0-9, and a symbol.",
+            hint: "Try a long phrase like 'Orbit#Falcon88!Lantern'.",
+            incomingMessages: [
+              "Level up your vault! Stronger passphrases are long and unpredictable.",
+              "Type a 14+ character PRACTICE passphrase with uppercase, lowercase, a number, and a symbol."
+            ],
+            starters: [
+              "Orbit#Falcon88!Lantern",
+              "Cobalt$Harbor65@Maple"
+            ]
+          },
+          {
+            tag: "Backup Codes & Recovery",
+            avatar: "🗝️",
+            peerName: "AccountGuard_AI",
+            peerStatus: "● Security Audit",
+            modeBadge: "TYPED DEFENSE",
+            prompt: "If you lose your phone that runs your 2FA code app, what smart habit helps you keep access to your account?",
+            instruction: "Type how you prepare for lost-device recovery.",
+            hint: "Save backup/recovery codes somewhere safe and keep recovery options up to date.",
+            incomingMessages: [
+              "Uh oh—your 2FA phone is dead or lost!",
+              "How do you stay prepared so you aren't locked out forever?"
+            ],
+            starters: [
+              "Save backup codes somewhere safe offline and keep account recovery options updated.",
+              "Keep backup codes stored safely and set up secure recovery options in advance."
+            ],
+            successExplanation: "Smart planning! Saving backup codes safely prevents permanent lockouts while keeping security strong.",
+            failExplanation: "Mention backup codes or safe recovery options."
+          },
+          {
+            tag: "Oversharing Birthday / Full Info",
+            avatar: "🎂",
+            peerName: "PrivacyCheck_Bot",
+            peerStatus: "● Live Audit",
+            modeBadge: "TYPED DEFENSE",
+            prompt: "A public profile form asks for your full birth date, home address, and phone number. What do you type about sharing that?",
+            instruction: "Explain why oversharing personal details on public profiles is risky.",
+            hint: "Don't overshare personal info like birth date, address, or phone number publicly; keep profiles private.",
+            incomingMessages: [
+              "Public profile setup asks for full birth date, home street address, and phone number.",
+              "How do you protect your personal details?"
+            ],
+            starters: [
+              "Never share personal details like birth date, home address, or phone number on public profiles.",
+              "Keep personal info private and don't post address, birth date, or phone numbers publicly."
+            ],
+            successExplanation: "Great call! Keeping personal details off public profiles helps prevent identity theft and unwanted contact.",
+            failExplanation: "Mention keeping personal info private or not sharing birth date/address/phone publicly."
+          },
+          {
+            tag: "Phishing vs. Real Login Habit",
+            avatar: "🕵️",
+            peerName: "AccountGuard_AI",
+            peerStatus: "● Security Audit",
+            modeBadge: "TYPED DEFENSE",
+            prompt: "You get a surprise 'Reset your password now!' link in a message you didn't ask for. What do you type as your defense?",
+            instruction: "Type how you handle an unexpected password-reset link.",
+            hint: "Don't click unexpected reset links—go directly to the official app/site if needed.",
+            incomingMessages: [
+              "Unexpected message: 'Your password expires in 10 minutes! Click here to reset.'",
+              "How do you handle this safely?"
+            ],
+            starters: [
+              "Don't click unexpected reset links—check directly inside the official app or website instead.",
+              "Ignore suspicious reset links and never type your password into unverified pages."
+            ],
+            successExplanation: "Clean defense! Unexpected password-reset links are classic phishing bait—always go through official channels.",
+            failExplanation: "Mention not clicking/trusting unexpected links or checking via the official site/app."
+          },
+          {
+            tag: "Vault Lock • 12+ Char Passphrase",
+            mode: "password_craft",
+            minLength: 12,
+            avatar: "🔐",
+            peerName: "VaultCoach_Bot",
+            peerStatus: "● Vault Scanner Ready",
+            modeBadge: "TYPE PASSWORD",
+            prompt: "Type another strong 12+ character PRACTICE passphrase with UPPERCASE, lowercase, a digit, and a symbol.",
+            instruction: "Must be 12+ characters with A-Z, a-z, 0-9, and a symbol.",
+            hint: "Try something like 'Harbor!Pine73@Signal'.",
+            incomingMessages: [
+              "Quick vault drill: create a fresh practice passphrase (not 'Password123'!).",
+              "Type 12+ characters with uppercase, lowercase, a number, and a symbol."
+            ],
+            starters: [
+              "Harbor!Pine73@Signal",
+              "Velvet*Meadow59#Quest"
+            ]
+          },
+          {
+            tag: "Browser & OS Updates",
+            avatar: "⚙️",
+            peerName: "PrivacyCheck_Bot",
+            peerStatus: "● Live Audit",
+            modeBadge: "TYPED DEFENSE",
+            prompt: "Why is installing system and browser updates important for security and privacy?",
+            instruction: "Type why keeping software/browsers updated matters.",
+            hint: "Updates patch security bugs/vulnerabilities that attackers try to exploit.",
+            incomingMessages: [
+              "Your device says a security update is ready to install tonight.",
+              "Why shouldn't you ignore security updates forever?"
+            ],
+            starters: [
+              "Updates patch security flaws and bugs so attackers can't exploit known weaknesses.",
+              "Installing updates fixes security vulnerabilities and keeps your device protected."
+            ],
+            successExplanation: "Spot-on! Software and browser updates patch security vulnerabilities before they can be exploited.",
+            failExplanation: "Mention fixing security bugs/flaws/vulnerabilities or keeping security protections updated."
+          }
+        ],
+        boss: {
+          isBoss: true,
+          mode: "password_craft",
+          minLength: 16,
+          bossName: "THE CIPHER WARDEN — FORTRESS OVERLORD",
+          tag: "👹 BOSS LEVEL • ZERO HINTS • -2 HEARTS ON ERROR",
+          prompt: "BOSS LOCKDOWN: Type an ultra-strong 16+ character PRACTICE passphrase with UPPERCASE, lowercase, numbers, and symbols to crack the Warden's lock!",
+          instruction: "Boss Rule: Must be at least 16 characters with uppercase, lowercase, digit & symbol—mistakes cost 2 Shield Hearts!",
+          hint: "No hints in the Boss Vault!",
+          incomingMessages: [
+            "I am THE CIPHER WARDEN! Weak or short passwords shatter in milliseconds!",
+            "Forge a 16+ character practice passphrase with UPPERCASE, lowercase, numbers, and symbols right now!"
+          ],
+          starters: [
+            "Solar#Horizon94!Atlas",
+            "Velvet*Summit72@Beacon"
+          ]
+        }
+      }
+    ];
+
+    // =========================================================================
+    // 4. APPLICATION & RUN STATE
+    // =========================================================================
+    const persistentStats = {
+      clearedGames: new Set(),
+      defeatedBosses: new Set(),
+      deckCounter: 0
+    };
+
+    let runState = null;
+    let timerInterval = null;
+
+    // DOM References
+    const hubScreen = document.getElementById("hubScreen");
+    const playScreen = document.getElementById("playScreen");
+    const summaryScreen = document.getElementById("summaryScreen");
+    const gameCardsGrid = document.getElementById("gameCardsGrid");
+    const hubClearedCount = document.getElementById("hubClearedCount");
+    const hubBossCount = document.getElementById("hubBossCount");
+
+    const soundToggleBtn = document.getElementById("soundToggleBtn");
+    const soundIcon = document.getElementById("soundIcon");
+    const soundLabel = document.getElementById("soundLabel");
+    const hubBtn = document.getElementById("hubBtn");
+    const exitToHubBtn = document.getElementById("exitToHubBtn");
+    const summaryHubBtn = document.getElementById("summaryHubBtn");
+    const restartGameBtn = document.getElementById("restartGameBtn");
+    const playAgainNewDeckBtn = document.getElementById("playAgainNewDeckBtn");
+
+    const activeGameBadge = document.getElementById("activeGameBadge");
+    const activeGameTitle = document.getElementById("activeGameTitle");
+    const activeGameSubtitle = document.getElementById("activeGameSubtitle");
+    const runSeedBadge = document.getElementById("runSeedBadge");
+
+    const stageLabel = document.getElementById("stageLabel");
+    const heartsDisplay = document.getElementById("heartsDisplay");
+    const scoreVal = document.getElementById("scoreVal");
+    const streakVal = document.getElementById("streakVal");
+    const timerText = document.getElementById("timerText");
+    const timerBar = document.getElementById("timerBar");
+    const stageProgressBar = document.getElementById("stageProgressBar");
+
+    const bossAlertBanner = document.getElementById("bossAlertBanner");
+    const bossNameLabel = document.getElementById("bossNameLabel");
+    const bossRuleSub = document.getElementById("bossRuleSub");
+
+    const challengeCard = document.getElementById("challengeCard");
+    const challengeContextTag = document.getElementById("challengeContextTag");
+    const challengePrompt = document.getElementById("challengePrompt");
+    const challengeInstruction = document.getElementById("challengeInstruction");
+    const hintBtn = document.getElementById("hintBtn");
+    const hintBox = document.getElementById("hintBox");
+    const hintText = document.getElementById("hintText");
+
+    const inspectorBox = document.getElementById("inspectorBox");
+    const inspectorLabel = document.getElementById("inspectorLabel");
+    const inspectorMain = document.getElementById("inspectorMain");
+    const inspectorSub = document.getElementById("inspectorSub");
+    const inspectorDetails = document.getElementById("inspectorDetails");
+    const toggleDetailsBtn = document.getElementById("toggleDetailsBtn");
+
+    const choicesGrid = document.getElementById("choicesGrid");
+
+    const chatArenaBox = document.getElementById("chatArenaBox");
+    const chatAvatar = document.getElementById("chatAvatar");
+    const chatPeerName = document.getElementById("chatPeerName");
+    const chatPeerStatus = document.getElementById("chatPeerStatus");
+    const chatModeBadge = document.getElementById("chatModeBadge");
+    const chatMessagesList = document.getElementById("chatMessagesList");
+    const chatInputForm = document.getElementById("chatInputForm");
+    const chatTextInput = document.getElementById("chatTextInput");
+    const sendChatBtn = document.getElementById("sendChatBtn");
+
+    const feedbackPanel = document.getElementById("feedbackPanel");
+    const feedbackTitle = document.getElementById("feedbackTitle");
+    const feedbackBody = document.getElementById("feedbackBody");
+    const feedbackDelta = document.getElementById("feedbackDelta");
+    const nextStageBtn = document.getElementById("nextStageBtn");
+
+    const summaryOutcomeBadge = document.getElementById("summaryOutcomeBadge");
+    const summaryTitle = document.getElementById("summaryTitle");
+    const summarySubtitle = document.getElementById("summarySubtitle");
+    const summaryScore = document.getElementById("summaryScore");
+    const summaryAccuracy = document.getElementById("summaryAccuracy");
+    const summaryStreak = document.getElementById("summaryStreak");
+    const summaryBossStatus = document.getElementById("summaryBossStatus");
+    const summaryDeckSeed = document.getElementById("summaryDeckSeed");
+    const summaryReportText = document.getElementById("summaryReportText");
+    const copySummaryBtn = document.getElementById("copySummaryBtn");
+    const copyToast = document.getElementById("copyToast");
+
+    // =========================================================================
+    // 5. NAVIGATION & HUB RENDERING
+    // =========================================================================
+    function clearTimer() {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+      }
+    }
+
+    function showScreen(target) {
+      hubScreen.classList.add("hidden");
+      playScreen.classList.add("hidden");
+      summaryScreen.classList.add("hidden");
+      target.classList.remove("hidden");
+    }
+
+    function renderHub() {
+      clearTimer();
+      hubClearedCount.textContent = `${persistentStats.clearedGames.size} / ${GAMES.length}`;
+      hubBossCount.textContent = `${persistentStats.defeatedBosses.size} / ${GAMES.length}`;
+
+      gameCardsGrid.innerHTML = "";
+      GAMES.forEach((game, index) => {
+        const isCleared = persistentStats.clearedGames.has(game.id);
+        const bossDefeated = persistentStats.defeatedBosses.has(game.id);
+        const isChat = game.id === "social_chat" || game.id === "privacy_fortress";
+
+        const card = document.createElement("div");
+        card.className = "glass-panel rounded-2xl p-5 flex flex-col justify-between gap-4 hover:border-cyan-400/40 transition-colors pop-in";
+        card.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex items-start justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <div class="w-12 h-12 rounded-2xl bg-slate-800/90 border border-slate-700 flex items-center justify-center text-2xl shrink-0">
+                  ${game.badge}
+                </div>
+                <div>
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-cyan-300 mono">
+                    Game ${index + 1} • ${isChat ? "Live Typed Chat" : "Multiple Choice + Inspector"}
+                  </div>
+                  <h3 class="text-lg font-black text-white">${game.title}</h3>
+                </div>
+              </div>
+              <div class="flex flex-col items-end gap-1">
+                ${isCleared ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/15 text-emerald-300 border border-emerald-400/30">✓ Cleared</span>` : ""}
+                ${bossDefeated ? `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/15 text-rose-300 border border-rose-400/30">👹 Boss Beaten</span>` : ""}
+              </div>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-300 leading-relaxed">${game.tagline}</p>
+
+            <div class="flex flex-wrap gap-1.5 text-[11px] font-semibold text-slate-300">
+              <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-800">
+                ${game.levelsPerRun} Shuffled Rounds + 1 Boss
+              </span>
+              <span class="px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-800">
+                ${game.pool.length} Pool Items
+              </span>
+              <span class="px-2.5 py-1 rounded-lg bg-rose-950/60 text-rose-200 border border-rose-500/30">
+                Boss: ${game.boss.bossName.split("—")[0].trim()}
+              </span>
+            </div>
+          </div>
+
+          <button type="button" data-game-id="${game.id}" class="launch-game-btn arcade-btn w-full py-3 px-4 rounded-xl text-sm font-extrabold bg-gradient-to-r from-cyan-500 via-blue-600 to-indigo-600 text-white shadow-lg shadow-blue-600/20 flex items-center justify-center gap-2">
+            <span>Launch ${game.title}</span>
+            <span>→</span>
+          </button>
+        `;
+        gameCardsGrid.appendChild(card);
+      });
+
+      gameCardsGrid.querySelectorAll(".launch-game-btn").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          SoundFX.click();
+          startGameById(btn.getAttribute("data-game-id"));
+        });
+      });
+
+      showScreen(hubScreen);
+    }
+
+    // =========================================================================
+    // 6. GAME ENGINE (FRESH SHUFFLED DECK ON EVERY START/RESTART)
+    // =========================================================================
+    function buildShuffledDeck(game) {
+      // Pick fresh random scenarios from the 12-item pool every time, then append the Boss level
+      const picked = shuffleArray(game.pool).slice(0, game.levelsPerRun);
+      const deck = picked.map((item) => {
+        if (Array.isArray(item.choices)) {
+          const indexedChoices = item.choices.map((label, idx) => ({
+            label,
+            isCorrect: idx === item.correctIndex
+          }));
+          const shuffledChoices = shuffleArray(indexedChoices);
+          return {
+            ...item,
+            choices: shuffledChoices.map((c) => c.label),
+            correctIndex: shuffledChoices.findIndex((c) => c.isCorrect)
+          };
+        }
+        return { ...item };
+      });
+      deck.push({ ...game.boss, isBoss: true });
+      return deck;
+    }
+
+    function startGameById(gameId) {
+      const game = GAMES.find((g) => g.id === gameId) || GAMES[0];
+      persistentStats.deckCounter += 1;
+
+      runState = {
+        game,
+        deckSeed: persistentStats.deckCounter,
+        deck: buildShuffledDeck(game),
+        stageIndex: 0,
+        hearts: 5,
+        maxHearts: 5,
+        score: 0,
+        streak: 0,
+        bestStreak: 0,
+        correctCount: 0,
+        answeredCount: 0,
+        hintUsedOnStage: false,
+        stageResolved: false,
+        bossDefeated: false,
+        chatTurn: 0,
+        firstChatReply: "",
+        timeLeft: game.timeLimit
+      };
+
+      activeGameBadge.textContent = game.badge;
+      activeGameTitle.textContent = game.title;
+      activeGameSubtitle.textContent = game.tagline;
+      runSeedBadge.textContent = `Deck #${runState.deckSeed} (Fresh Shuffle)`;
+
+      showScreen(playScreen);
+      renderStage();
+    }
+
+    function updateHUD() {
+      const totalStages = runState.deck.length;
+      const currentNum = runState.stageIndex + 1;
+      stageLabel.textContent = `${currentNum} / ${totalStages}`;
+
+      const safeHearts = Math.max(0, runState.hearts);
+      heartsDisplay.textContent =
+        "❤️".repeat(safeHearts) + "🖤".repeat(Math.max(0, runState.maxHearts - safeHearts));
+
+      scoreVal.textContent = String(runState.score);
+      streakVal.textContent = `${runState.streak}🔥`;
+
+      const pct = Math.round((currentNum / totalStages) * 100);
+      stageProgressBar.style.width = `${pct}%`;
+    }
+
+    function startStageTimer(seconds) {
+      clearTimer();
+      runState.timeLeft = seconds;
+      updateTimerBar(seconds, seconds);
+
+      timerInterval = setInterval(() => {
+        if (!runState || runState.stageResolved) {
+          clearTimer();
+          return;
+        }
+        runState.timeLeft -= 1;
+        updateTimerBar(Math.max(0, runState.timeLeft), seconds);
+
+        if (runState.timeLeft <= 0) {
+          clearTimer();
+          handleStageOutcome(false, "Time's up! You ran out of clock before locking in a safe defense.", 0);
+        }
+      }, 1000);
+    }
+
+    function updateTimerBar(current, max) {
+      timerText.textContent = `${current}s`;
+      const ratio = Math.max(0, Math.min(100, (current / max) * 100));
+      timerBar.style.width = `${ratio}%`;
+    }
+
+    function appendChatBubble(sender, text, isPlayer = false) {
+      const bubbleWrap = document.createElement("div");
+      bubbleWrap.className = `flex ${isPlayer ? "justify-end" : "justify-start"} pop-in`;
+      const bubble = document.createElement("div");
+      bubble.className = isPlayer
+        ? "max-w-[82%] rounded-2xl rounded-br-sm px-3.5 py-2.5 text-xs sm:text-sm font-medium bg-cyan-600/90 text-white shadow"
+        : "max-w-[82%] rounded-2xl rounded-bl-sm px-3.5 py-2.5 text-xs sm:text-sm bg-slate-800/95 text-slate-100 border border-slate-700/80";
+      bubble.textContent = text;
+      bubbleWrap.appendChild(bubble);
+      chatMessagesList.appendChild(bubbleWrap);
+      chatMessagesList.scrollTop = chatMessagesList.scrollHeight;
+    }
+
+    function renderStage() {
+      const level = runState.deck[runState.stageIndex];
+      const isBoss = Boolean(level.isBoss);
+      const isChatGame = runState.game.id === "social_chat" || runState.game.id === "privacy_fortress";
+
+      runState.hintUsedOnStage = false;
+      runState.stageResolved = false;
+      runState.chatTurn = 0;
+      runState.firstChatReply = "";
+
+      feedbackPanel.classList.add("hidden");
+      hintBox.classList.add("hidden");
+      inspectorDetails.classList.add("hidden");
+      toggleDetailsBtn.textContent = "Inspect Technical Details";
+
+      updateHUD();
+
+      // Boss Banner & Styling
+      if (isBoss) {
+        bossAlertBanner.classList.remove("hidden");
+        bossNameLabel.textContent = level.bossName || "FINAL BOSS";
+        bossRuleSub.textContent = "No Hints • Strict Timer • Wrong Answer = -2 Hearts";
+        challengeCard.classList.add("boss-glow");
+        hintBtn.disabled = true;
+        hintBtn.classList.add("opacity-40");
+        SoundFX.bossAlarm();
+      } else {
+        bossAlertBanner.classList.add("hidden");
+        challengeCard.classList.remove("boss-glow");
+        hintBtn.disabled = false;
+        hintBtn.classList.remove("opacity-40");
+      }
+
+      challengeContextTag.textContent = level.tag || (isBoss ? "Boss Level" : "Challenge");
+      challengePrompt.textContent = level.prompt;
+      challengeInstruction.textContent = level.instruction;
+      hintText.textContent = level.hint || "Look for urgency, unusual links, or requests for sensitive info.";
+
+      if (isChatGame) {
+        inspectorBox.classList.add("hidden");
+        choicesGrid.classList.add("hidden");
+        chatArenaBox.classList.remove("hidden");
+
+        chatAvatar.textContent = level.avatar || "💬";
+        chatPeerName.textContent = level.peerName || "Chat Contact";
+        chatPeerStatus.textContent = level.peerStatus || "● Online";
+        chatModeBadge.textContent = level.modeBadge || "TYPED CHAT";
+
+        chatMessagesList.innerHTML = "";
+        (level.incomingMessages || []).forEach((msg) => appendChatBubble(level.peerName, msg, false));
+
+        chatTextInput.disabled = false;
+        sendChatBtn.disabled = false;
+        chatTextInput.value = "";
+        chatTextInput.placeholder = isBoss
+          ? "Type your Boss defense reply & press Enter..."
+          : "Type your chat reply here & press Enter...";
+        setTimeout(() => chatTextInput.focus(), 60);
+      } else {
+        chatArenaBox.classList.add("hidden");
+        inspectorBox.classList.remove("hidden");
+        choicesGrid.classList.remove("hidden");
+
+        inspectorLabel.textContent = isBoss ? "Boss Threat Payload" : "Intercepted Scenario / Link";
+        inspectorMain.textContent = level.mainText || "";
+        inspectorSub.textContent = level.subText || "";
+        inspectorDetails.textContent = level.details || "";
+
+        choicesGrid.innerHTML = "";
+        (level.choices || []).forEach((choiceLabel, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "arcade-btn text-left p-4 rounded-xl bg-slate-900/90 hover:bg-slate-800/95 border border-slate-700/90 hover:border-cyan-400/60 text-xs sm:text-sm font-bold text-white flex items-start gap-3";
+          const letter = String.fromCharCode(65 + idx);
+          btn.innerHTML = `
+            <span class="w-6 h-6 rounded-lg bg-cyan-500/15 text-cyan-300 border border-cyan-400/30 flex items-center justify-center text-xs font-extrabold mono shrink-0 mt-0.5">${letter}</span>
+            <span class="leading-snug">${choiceLabel}</span>
+          `;
+          btn.addEventListener("click", () => {
+            if (runState.stageResolved) return;
+            handleMultipleChoicePick(idx, level);
+          });
+          choicesGrid.appendChild(btn);
+        });
+      }
+
+      const limit = isBoss ? runState.game.bossTimeLimit : runState.game.timeLimit;
+      startStageTimer(limit);
+    }
+
+    function handleMultipleChoicePick(pickedIndex, level) {
+      clearTimer();
+      const isCorrect = pickedIndex === level.correctIndex;
+      const buttons = Array.from(choicesGrid.querySelectorAll("button"));
+      buttons.forEach((b, i) => {
+        b.disabled = true;
+        if (i === level.correctIndex) {
+          b.classList.add("border-emerald-400", "bg-emerald-950/60", "text-emerald-200");
+        } else if (i === pickedIndex && !isCorrect) {
+          b.classList.add("border-rose-500", "bg-rose-950/60", "text-rose-200");
+        }
+      });
+
+      handleStageOutcome(isCorrect, level.explanation);
+    }
+
+    function handleChatSubmit(rawText) {
+      if (!runState || runState.stageResolved) return;
+      const trimmed = (rawText || "").trim();
+      if (!trimmed) {
+        chatTextInput.focus();
+        return;
+      }
+
+      appendChatBubble("You", trimmed, true);
+      chatTextInput.value = "";
+
+      const level = runState.deck[runState.stageIndex];
+
+      // In Game 3 (Social Engineering Chat), run a 2-turn back-and-forth: You -> CPU -> You!
+      if (runState.game.id === "social_chat" && runState.chatTurn === 0) {
+        runState.chatTurn = 1;
+        runState.firstChatReply = trimmed;
+        chatTextInput.disabled = true;
+        sendChatBtn.disabled = true;
+        chatPeerStatus.textContent = "● CPU is typing...";
+
+        const typingBubble = document.createElement("div");
+        typingBubble.className = "flex justify-start pop-in";
+        typingBubble.innerHTML = `<div class="rounded-2xl rounded-bl-sm px-3.5 py-2 text-xs text-slate-400 bg-slate-900 border border-slate-800 italic">CPU is typing a reply...</div>`;
+        chatMessagesList.appendChild(typingBubble);
+        chatMessagesList.scrollTop = chatMessagesList.scrollHeight;
+
+        setTimeout(() => {
+          if (!runState || runState.stageResolved) return;
+          typingBubble.remove();
+          chatPeerStatus.textContent = level.peerStatus || "● Online";
+          const cpuFollowUp = level.cpuPushback || "Wait—are you sure? Just answer me quickly in this chat!";
+          appendChatBubble(level.peerName || "CPU", cpuFollowUp, false);
+          chatTextInput.disabled = false;
+          sendChatBtn.disabled = false;
+          chatTextInput.placeholder = "Type your 2nd reply to the CPU & press Enter...";
+          chatTextInput.focus();
+        }, 520);
+        return;
+      }
+
+      clearTimer();
+      chatTextInput.disabled = true;
+      sendChatBtn.disabled = true;
+
+      const combinedReply = runState.firstChatReply ? `${runState.firstChatReply} | ${trimmed}` : trimmed;
+      const evalResult =
+        runState.game.id === "privacy_fortress"
+          ? evaluateFortressReply(level, trimmed)
+          : evaluateSocialReply(level, combinedReply, 1);
+
+      if (runState.game.id === "social_chat" && evalResult.cpuReply) {
+        appendChatBubble(level.peerName || "CPU", evalResult.cpuReply, false);
+      }
+
+      const explanationText = evalResult.passed
+        ? evalResult.reason
+        : `${evalResult.reason} ${level.successExplanation ? "Tip: " + level.successExplanation : ""}`;
+
+      handleStageOutcome(evalResult.passed, explanationText);
+    }
+
+    function handleStageOutcome(passed, explanationText) {
+      runState.stageResolved = true;
+      runState.answeredCount += 1;
+
+      const level = runState.deck[runState.stageIndex];
+      const isBoss = Boolean(level.isBoss);
+      let pointsDelta = 0;
+
+      if (passed) {
+        runState.correctCount += 1;
+        runState.streak += 1;
+        runState.bestStreak = Math.max(runState.bestStreak, runState.streak);
+
+        const basePts = isBoss ? 250 : 100;
+        const streakBonus = Math.min(80, (runState.streak - 1) * 20);
+        const speedBonus = Math.max(0, runState.timeLeft * 3);
+        const hintPenalty = runState.hintUsedOnStage ? 25 : 0;
+        pointsDelta = Math.max(25, basePts + streakBonus + speedBonus - hintPenalty);
+        runState.score += pointsDelta;
+
+        if (isBoss) {
+          runState.bossDefeated = true;
+          persistentStats.defeatedBosses.add(runState.game.id);
+        }
+
+        SoundFX.correct();
+        feedbackPanel.className = "rounded-2xl p-4 border border-emerald-500/45 bg-emerald-950/55 space-y-3 pop-in";
+        feedbackTitle.className = "text-sm sm:text-base font-black text-emerald-300";
+        feedbackTitle.textContent = isBoss ? "🏆 BOSS DEFEATED! Threat Neutralized!" : "✓ Safe Call! Threat Blocked";
+        feedbackDelta.className = "px-2.5 py-1 rounded-lg text-xs font-extrabold mono shrink-0 bg-emerald-500/20 text-emerald-200 border border-emerald-400/30";
+        feedbackDelta.textContent = `+${pointsDelta} pts`;
+      } else {
+        runState.streak = 0;
+        const heartLoss = isBoss ? 2 : 1;
+        runState.hearts = Math.max(0, runState.hearts - heartLoss);
+        pointsDelta = isBoss ? -50 : 0;
+        runState.score = Math.max(0, runState.score + pointsDelta);
+
+        SoundFX.wrong();
+        challengeCard.classList.remove("shake-x");
+        void challengeCard.offsetWidth;
+        challengeCard.classList.add("shake-x");
+
+        feedbackPanel.className = "rounded-2xl p-4 border border-rose-500/50 bg-rose-950/55 space-y-3 pop-in";
+        feedbackTitle.className = "text-sm sm:text-base font-black text-rose-300";
+        feedbackTitle.textContent = isBoss
+          ? `💥 Boss Hit! Lost ${heartLoss} Shield Hearts`
+          : `⚠️ Shield Hit! Lost ${heartLoss} Heart`;
+        feedbackDelta.className = "px-2.5 py-1 rounded-lg text-xs font-extrabold mono shrink-0 bg-rose-500/20 text-rose-200 border border-rose-400/30";
+        feedbackDelta.textContent = `-${heartLoss} ❤️${pointsDelta ? ` • ${pointsDelta} pts` : ""}`;
+      }
+
+      feedbackBody.textContent = explanationText;
+      updateHUD();
+
+      const isLastStage = runState.stageIndex >= runState.deck.length - 1;
+      if (runState.hearts <= 0) {
+        nextStageBtn.textContent = "View Mission Report →";
+      } else if (isLastStage) {
+        nextStageBtn.textContent = "Finish & View Rank →";
+      } else {
+        nextStageBtn.textContent = runState.stageIndex + 1 === runState.deck.length - 1
+          ? "Enter Boss Level 👹 →"
+          : "Next Scenario →";
+      }
+
+      feedbackPanel.classList.remove("hidden");
+    }
+
+    function advanceOrFinish() {
+      if (!runState) return;
+      if (runState.hearts <= 0 || runState.stageIndex >= runState.deck.length - 1) {
+        finishRun();
+      } else {
+        runState.stageIndex += 1;
+        renderStage();
+      }
+    }
+
+    // =========================================================================
+    // 7. SUMMARY & IDP-2 CAS REPORT GENERATOR
+    // =========================================================================
+    function getRankInfo(score, survived, bossDefeated) {
+      if (!survived) {
+        return {
+          rank: "Shield Recharging Cadet",
+          badgeText: "Mission Interrupted",
+          badgeClass: "bg-rose-500/20 text-rose-300 border border-rose-400/35",
+          sub: "Your shield hearts ran out—restart for a freshly shuffled deck and try again!"
+        };
+      }
+      if (bossDefeated && score >= 950) {
+        return {
+          rank: "Grandmaster Cyber Sentinel",
+          badgeText: "Full Clear + Boss Slain",
+          badgeClass: "bg-emerald-500/20 text-emerald-300 border border-emerald-400/35",
+          sub: "Elite threat detection, calm chat boundaries, and boss mastery!"
+        };
+      }
+      if (bossDefeated) {
+        return {
+          rank: "Verified Cyber Defender",
+          badgeText: "Boss Defeated",
+          badgeClass: "bg-cyan-500/20 text-cyan-300 border border-cyan-400/35",
+          sub: "You survived the gauntlet and conquered the final Boss Level!"
+        };
+      }
+      return {
+        rank: "Rising Cyber Scout",
+        badgeText: "Gauntlet Completed",
+        badgeClass: "bg-amber-500/20 text-amber-300 border border-amber-400/35",
+        sub: "Solid progress—restart for a fresh deck and take down the Boss Level next!"
+      };
+    }
+
+    function finishRun() {
+      clearTimer();
+      const survived = runState.hearts > 0;
+      const reachedEnd = runState.stageIndex >= runState.deck.length - 1;
+      if (survived && reachedEnd) {
+        persistentStats.clearedGames.add(runState.game.id);
+        SoundFX.victory();
+      }
+
+      const accuracy = runState.answeredCount > 0
+        ? Math.round((runState.correctCount / runState.answeredCount) * 100)
+        : 0;
+      const rankInfo = getRankInfo(runState.score, survived, runState.bossDefeated);
+
+      summaryOutcomeBadge.className = `inline-flex items-center gap-2 px-3 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider border ${rankInfo.badgeClass}`;
+      summaryOutcomeBadge.textContent = rankInfo.badgeText;
+      summaryTitle.textContent = rankInfo.rank;
+      summarySubtitle.textContent = rankInfo.sub;
+      summaryScore.textContent = String(runState.score);
+      summaryAccuracy.textContent = `${accuracy}% (${runState.correctCount}/${runState.answeredCount})`;
+      summaryStreak.textContent = `${runState.bestStreak}🔥`;
+      summaryBossStatus.textContent = runState.bossDefeated ? "👹 Defeated" : "🛡️ Survived/Pending";
+      summaryBossStatus.className = `text-sm sm:text-base font-extrabold mt-1.5 ${runState.bossDefeated ? "text-emerald-400" : "text-rose-300"}`;
+      summaryDeckSeed.textContent = `#${runState.deckSeed}`;
+
+      summaryReportText.textContent = [
+        `IDP-2 CAS Playtest Log — Cyber Shield Arcade`,
+        `• Mini-Game: ${runState.game.title} (Deck #${runState.deckSeed})`,
+        `• Rank Earned: ${rankInfo.rank}`,
+        `• Score: ${runState.score} | Accuracy: ${accuracy}% (${runState.correctCount}/${runState.answeredCount})`,
+        `• Best Streak: ${runState.bestStreak} | Final Boss Defeated: ${runState.bossDefeated ? "Yes" : "No"}`
+      ].join("\n");
+
+      copyToast.classList.add("hidden");
+      showScreen(summaryScreen);
+    }
+
+    // =========================================================================
+    // 8. EVENT LISTENERS
+    // =========================================================================
+    soundToggleBtn.addEventListener("click", () => {
+      const active = SoundFX.toggle();
+      soundIcon.textContent = active ? "🔊" : "🔇";
+      soundLabel.textContent = active ? "SFX On" : "SFX Muted";
+      if (active) SoundFX.click();
+    });
+
+    hubBtn.addEventListener("click", () => {
+      SoundFX.click();
+      renderHub();
+    });
+
+    exitToHubBtn.addEventListener("click", () => {
+      SoundFX.click();
+      renderHub();
+    });
+
+    summaryHubBtn.addEventListener("click", () => {
+      SoundFX.click();
+      renderHub();
+    });
+
+    restartGameBtn.addEventListener("click", () => {
+      if (!runState) return;
+      SoundFX.click();
+      startGameById(runState.game.id);
+    });
+
+    playAgainNewDeckBtn.addEventListener("click", () => {
+      if (!runState) return;
+      SoundFX.click();
+      startGameById(runState.game.id);
+    });
+
+    hintBtn.addEventListener("click", () => {
+      if (!runState || runState.stageResolved || runState.hintUsedOnStage) return;
+      const level = runState.deck[runState.stageIndex];
+      if (level.isBoss) return;
+      SoundFX.click();
+      runState.hintUsedOnStage = true;
+      hintBox.classList.remove("hidden");
+      hintBtn.disabled = true;
+      hintBtn.classList.add("opacity-50");
+    });
+
+    toggleDetailsBtn.addEventListener("click", () => {
+      SoundFX.click();
+      const hidden = inspectorDetails.classList.toggle("hidden");
+      toggleDetailsBtn.textContent = hidden ? "Inspect Technical Details" : "Hide Technical Details";
+    });
+
+    chatInputForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      handleChatSubmit(chatTextInput.value);
+    });
+
+    nextStageBtn.addEventListener("click", () => {
+      SoundFX.click();
+      advanceOrFinish();
+    });
+
+    copySummaryBtn.addEventListener("click", () => {
+      const text = summaryReportText.textContent || "";
+      let copied = false;
+      try {
+        const temp = document.createElement("textarea");
+        temp.value = text;
+        temp.setAttribute("readonly", "");
+        temp.style.position = "absolute";
+        temp.style.left = "-9999px";
+        document.body.appendChild(temp);
+        temp.select();
+        copied = document.execCommand("copy");
+        document.body.removeChild(temp);
+      } catch (err) {
+        copied = false;
+      }
+      if (copied) {
+        SoundFX.correct();
+        copyToast.textContent = "✓ Copied CAS summary to clipboard!";
+        copyToast.className = "text-xs font-bold text-emerald-400";
+        copyToast.classList.remove("hidden");
+      } else {
+        copyToast.textContent = "Select and copy the summary box above.";
+        copyToast.className = "text-xs font-bold text-amber-300";
+        copyToast.classList.remove("hidden");
+      }
+    });
+
+    // Expose helpers safely on window
+    window.startGameById = startGameById;
+    window.renderHub = renderHub;
+
+    // Boot into the 4-game hub immediately
+    renderHub();
+  </script>
+</body>
+</html>
